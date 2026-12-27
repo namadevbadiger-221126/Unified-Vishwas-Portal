@@ -117,7 +117,8 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 - **Front page only** (owner: "the photo and society name icon be placed in front page only"): the
   band of the language page and the first page now carries the **V emblem on the left, the name in
   three scripts in the middle and the Society emblem on the right**, and under it the Society's
-  **three pictures** (Hubballi and the office), the same band as the two present apps. The picture is
+  **three pictures** (Hubballi and the office), the same band as the two present apps — moved to the
+  foot of the login pages in 1.3. The picture is
   inside the app (`WALL` in `SimpleAppUI.html`, 1086 px JPEG, about 68 KB); it comes from
   `SOCIETY-APP/Styles.html` of `epf-society`, so nothing is fetched from Drive. `front3()` draws it,
   and no other page shows it.
@@ -128,6 +129,18 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 - The version is shown as `आवृत्ति 1.2 · Version 1.2`.
 - Dry runs: all 2,310 pass. The front page and the log out answer were looked at in a browser in the
   four looks at 390 px. Not yet tested in Apps Script.
+
+## Version 1.3 (27-12-2026: the Society's name on the pictures)
+
+- The owner, seeing 1.2 live: "Nowhere society name!", the pictures to the bottom with the name on
+  them and one line, and then: "Only login page and at first login and stay for 10 seconds".
+- **The band moved from under the name to the foot of the login pages** (`foot3()` in
+  `SimpleAppUI.html`): the three pictures with a dark wash over them, the **Society's registered name**
+  (`SETUP.society`), its place (`SETUP.place`, new in `SimpleApp.js`) and the one line **"Grow
+  progress Grow together"**. The band shows while the app is opened and **goes away ten seconds after
+  it first appears** (`footGone`, `footAt`); no other page carries it, and it never comes back in that
+  sitting. The two emblems with the name between them stay in the band at the top of the front page,
+  as in 1.2.
 
 ## The link of the app, and the icon (27-12-2026)
 

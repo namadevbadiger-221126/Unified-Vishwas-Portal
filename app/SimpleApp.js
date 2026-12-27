@@ -12,7 +12,7 @@ const EPF_SIMPLE_NAME_ = 'Unified Vishwas Portal';
 function epfRenderSimpleApp_() {
   const page = HtmlService.createTemplateFromFile('SimpleAppUI');
   page.setupJson = JSON.stringify({
-    society: APP_CONFIG.SOCIETY_NAME, logo: String(APP_CONFIG.SOCIETY_LOGO_URL || APP_CONFIG.APP_ICON_URL || ''),
+    society: APP_CONFIG.SOCIETY_NAME, place: APP_CONFIG.SOCIETY_LOCATION || '', logo: String(APP_CONFIG.SOCIETY_LOGO_URL || APP_CONFIG.APP_ICON_URL || ''),
     look: epfVishwasSociety_() ? 'society' : 'crystal',   // each account opens in its own look
     present: EPF_VISHWAS_PORTAL_, version: EPF_VISHWAS_VERSION_, versionAt: EPF_VISHWAS_VERSION_AT_,
     own: epfSafeCall_(function () { return ScriptApp.getService().getUrl(); }, '') || ''
