@@ -102,7 +102,7 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 - **English letters = Amita** (the face the owner chose for the two present apps), inside the app in
   `SimpleFontsUI.html`, Latin range only, so Kannada stays Nudi and Devanagari stays Tiro / Lipi.
   **Every English word in this app uses it**; do not set another English family.
-- **Version line** at the bottom of every page: `आवृत्ति 1.1 · Version 1.1 · 27-12-2026`, from
+- **Version line** at the bottom of every page: `आवृत्ति · Version`, from
   `EPF_VISHWAS_VERSION_` and `EPF_VISHWAS_VERSION_AT_` in `app/Vishwas.js`. **Raise the version with
   every change that is sent to Apps Script.**
 - **The page moves on by itself** once an entry can hold nothing more: a mobile number of ten
@@ -111,6 +111,23 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 - Dry run: `epfDryRunSimpleApp` now also opens Quick Advance, Easy Pay and Money Movement and checks
   the version (15 checks); all 2,310 pass. Tested in a browser in all four looks at 390 and 1366 px
   with the test members. Not yet tested in Apps Script.
+
+## Version 1.2 (27-12-2026, the Society's own face)
+
+- **Front page only** (owner: "the photo and society name icon be placed in front page only"): the
+  band of the language page and the first page now carries the **V emblem on the left, the name in
+  three scripts in the middle and the Society emblem on the right**, and under it the Society's
+  **three pictures** (Hubballi and the office), the same band as the two present apps. The picture is
+  inside the app (`WALL` in `SimpleAppUI.html`, 1086 px JPEG, about 68 KB); it comes from
+  `SOCIETY-APP/Styles.html` of `epf-society`, so nothing is fetched from Drive. `front3()` draws it,
+  and no other page shows it.
+- **Log out = a fingerprint in a power ring** at the bottom (`BIO`, `bioTab()`), and **each press
+  answers**: the whole screen dims, the fingerprint goes from gold to grey, the switch slides from ON
+  to OFF and the thanks stands in Kannada or Sanskrit first. **It closes by itself; there is no close
+  button** (owner's word). The member is logged out the moment the answer opens.
+- The version is shown as `आवृत्ति 1.2 · Version 1.2`.
+- Dry runs: all 2,310 pass. The front page and the log out answer were looked at in a browser in the
+  four looks at 390 px. Not yet tested in Apps Script.
 
 ## How it came to be (from the epf-society brief; `?simple=1`, `vishwas/` and "both apps" are of that time)
 
