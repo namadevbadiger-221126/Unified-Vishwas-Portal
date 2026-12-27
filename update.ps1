@@ -69,6 +69,21 @@ if ($accounts) {
   return
 }
 $text = 'Update ' + (Get-Date -Format 'dd-MM-yyyy HH:mm')
+# The link of the app must stay the same for ever: the icon on the phone and every link
+# already sent carry it. So a deployment is made ONCE; after that the same one is updated.
+# If the note in the home folder is lost, the deployment already in the project is taken
+# again (never a second one), and a new link is made only when the project has none.
+if (-not (Test-Path $deployFile)) {
+  $list = clasp list-deployments 2>&1 | Out-String
+  $mine = [regex]::Matches($list, '(?m)^.*AKfyc[A-Za-z0-9_-]+.*$') | Where-Object { $_.Value -notmatch '@HEAD' }
+  if ($mine.Count -gt 0) {
+    $last = [regex]::Match($mine[$mine.Count - 1].Value, 'AKfyc[A-Za-z0-9_-]+')
+    if ($last.Success) {
+      $last.Value | Set-Content -Encoding ascii $deployFile
+      Write-Host '  The link of the app was found in the project again; no new link is made.' -ForegroundColor Yellow
+    }
+  }
+}
 $first = -not (Test-Path $deployFile)
 if ($first) {
   $out = clasp create-deployment --description $text | Out-String
@@ -82,9 +97,18 @@ if ($first) {
   Set-Location $HOME
   if ($ok -ne 0) { throw 'The code is in the project, but the link still opens the version before. Copy the messages above and paste them to Claude.' }
 }
+$exec = 'https://script.google.com/macros/s/' + (Get-Content $deployFile -Raw).Trim() + '/exec'
+$iconPage = 'https://namadevbadiger-221126.github.io/Unified-Vishwas-Portal/?app=' + [uri]::EscapeDataString($exec)
 Write-Host ''
 Write-Host 'Done. The link of the Unified Vishwas Portal:' -ForegroundColor Green
-Write-Host ('  https://script.google.com/macros/s/' + (Get-Content $deployFile -Raw).Trim() + '/exec')
+Write-Host ('  ' + $exec)
+Write-Host '  This link does not change when you update. If it ever does, a deployment was made by hand in the editor.' -ForegroundColor DarkGray
+Write-Host ''
+Write-Host 'To put the icon on a phone, open THIS link on that phone (it tells the icon page the new address):' -ForegroundColor Green
+Write-Host ('  ' + $iconPage)
+Write-Host '  Android, Chrome: ... at the top right > Install app (or Add to Home screen).'
+Write-Host '  iPhone, Safari:  Share > Add to Home Screen > Add.'
+Write-Host '  The icon always opens the latest code; only this address changes if a new link is ever made.'
 if ($first) {
   Write-Host ''
   Write-Host 'Once, before the link works, give the project its permissions:' -ForegroundColor Yellow

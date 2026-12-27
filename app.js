@@ -16,6 +16,8 @@
   if (!kept && given) keep(KEY, given);
   const APP_ID = APP_URL ? APP_URL.split('/')[5] : '';
   const iPhone = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // On an iPhone the icon keeps the address that is on screen, not the manifest's start address.
+  if (iPhone) { const m = document.querySelector('link[rel="manifest"]'); if (m) m.remove(); }
   const appWindow = ['fullscreen', 'standalone', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; }) || navigator.standalone === true;
 
   /* ---------- face login: the phone's own face, finger or screen lock check ---------- */
@@ -145,7 +147,7 @@
   el('openApp').href = '?launch=1';
   el('changeLink').addEventListener('click', function (e) { e.preventDefault(); keep(KEY, null); location.replace(location.pathname); });
   // Not on an iPhone: there the address on screen must go with the icon, not the start address of the manifest.
-  if (!iPhone) { const link = document.createElement('link'); link.rel = 'manifest'; link.href = 'manifest.webmanifest'; document.head.appendChild(link); }
+  // (the manifest is already in the page)
   // An iPhone keeps the address on screen with the icon, and the icon does not share this page's memory: the app's address stays in it.
   if (iPhone) history.replaceState(null, '', location.pathname + '?launch=1&app=' + encodeURIComponent(APP_URL));
   let offer = null;

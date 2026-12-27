@@ -129,6 +129,24 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 - Dry runs: all 2,310 pass. The front page and the log out answer were looked at in a browser in the
   four looks at 390 px. Not yet tested in Apps Script.
 
+## The link of the app, and the icon (27-12-2026)
+
+- **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in
+  `%USERPROFILE%\vishwas.deployment.txt` (`vishwas-accounts.deployment.txt` for accounts@); every
+  later run only updates that same deployment, so the address stays. If that note is lost the script
+  now takes the deployment already in the project again (`clasp list-deployments`, never the @HEAD
+  one) and makes a new link only when the project has none. **A "New deployment" pressed by hand in
+  the editor makes a second link: use Manage deployments → pencil → New version instead.**
+- The script now also prints the **icon-page link with the address in it**,
+  `https://namadevbadiger-221126.github.io/Unified-Vishwas-Portal/?app=<the /exec address>`: opened
+  on the phone it saves the address there, and then Chrome's "Install app" or Safari's "Add to Home
+  Screen" puts the icon on. The icon opens the Pages page, which opens the app, so new code needs no
+  new icon.
+- **The manifest is in `index.html` from the start** (it used to be added by `app.js` only after the
+  address was known, so Chrome offered no "Install app" on a phone that had not saved it yet, and the
+  icon came out as a plain bookmark). On an iPhone `app.js` takes the manifest away again, because
+  there the icon keeps the address that is on screen. Cache `epf-vishwas-v4`.
+
 ## How it came to be (from the epf-society brief; `?simple=1`, `vishwas/` and "both apps" are of that time)
 
 - 26-12-2026 (owner: a separate, simple app, "no need to type anything only to select and go", "step by step",
