@@ -97,6 +97,22 @@ if ($first) {
   Set-Location $HOME
   if ($ok -ne 0) { throw 'The code is in the project, but the link still opens the version before. Copy the messages above and paste them to Claude.' }
 }
+# Every link the project has, so a second one made by hand in the editor (which keeps serving old
+# code) cannot hide. The one this script keeps is marked.
+$mine = (Get-Content $deployFile -Raw).Trim()
+Set-Location $app
+$all = clasp list-deployments 2>&1 | Out-String
+Set-Location $HOME
+$lines = @($all -split "`n" | Where-Object { $_ -match '- ([A-Za-z0-9_-]{30,})\s' })
+if ($lines.Count -gt 1) {
+  Write-Host ''
+  Write-Host 'This project has more than one link. Only the marked one opens the new code:' -ForegroundColor Yellow
+  foreach ($l in $lines) {
+    $id = ([regex]'- ([A-Za-z0-9_-]{30,})').Match($l).Groups[1].Value
+    $mark = if ($id -eq $mine) { '  <- the one this script updates' } else { '  <- OLD: do not use, delete it in Deploy > Manage deployments' }
+    Write-Host ('  ' + $l.Trim() + $mark)
+  }
+}
 $exec = 'https://script.google.com/macros/s/' + (Get-Content $deployFile -Raw).Trim() + '/exec'
 $iconPage = 'https://namadevbadiger-221126.github.io/Unified-Vishwas-Portal/?app=' + [uri]::EscapeDataString($exec)
 Write-Host ''
