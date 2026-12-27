@@ -6,6 +6,7 @@ EPF_DRY_SCENARIOS_.push(
   { fn: 'epfDryRunFaceLogin', title: 'Face login: a phone’s signature opens the member’s own page; a used number, another app, another key, a copied key and a changed email open nothing', run: function (t) { epfDryScFaceLogin_(t); } },
   { fn: 'epfDryRunMemberPhoto', title: 'Member photo: saved, read back, replaced and taken off; own photo only; a file that is not a picture is refused', run: function (t) { epfDryScMemberPhoto_(t); } },
   { fn: 'epfDryRunSimpleApp', title: 'Simple member app: home page figures, graphs and meetings; own record only, nothing changed', run: function (t) { epfDryScSimpleApp_(t); } },
+  { fn: 'epfDryRunOfficeDoor', title: 'One door for member, office and Audit Cell: the question comes only with more than one account; the office page is read only', run: function (t) { epfDryScOfficeDoor_(t); } },
 );
 
 /* The simple member app (app/SimpleAppUI.html): what its home page reads. */
@@ -162,3 +163,49 @@ function epfDryScFaceLogin_(t) {
   t.check('no email was sent by it', !EPF_DRY_RUN_.emails.length, JSON.stringify(EPF_DRY_RUN_.emails).slice(0, 200));
 }
 
+
+
+/* One sign-in door (owner, 27-12-2026): the member, the Society office and the Audit Cell can
+   share a mobile number, so the app asks which account only when there is more than one. */
+function epfDryRunOfficeDoor() { return epfDryRunOne_('epfDryRunOfficeDoor'); }
+function epfDryScOfficeDoor_(t) {
+  const A = EPF_DRY_MEMBER_A_, mob = A.replace(/^CS/, '');
+  let adminToken = '', memberToken = 'DRYRUN-OFFICE-MEMBER';
+  epfDrySetup_(t, function () {
+    epfDryMember_(A, 'DRYRUN ALPHA MADEUP', { 'Mobile Number': mob, 'Registered Email ID': 'dryrun.alpha@example.invalid', 'Email ID': 'dryrun.alpha@example.invalid' });
+    // Two office rows with the member's own mobile number: ADMIN-1 and the Audit Cell, each with its own email.
+    epfDrySeed_(EPF_PORTAL_SHEETS.USERS, { 'User ID': 'DRYRUN-ADMIN-1', 'Email ID': 'dryrun.office@example.invalid', 'Full Name': 'Dry Run Office', 'Mobile Number': mob,
+      'User Role': 'Admin', 'Access Level': 'Admin-1', 'Login Status': 'Active', 'Session Status': 'Active' });
+    epfDrySeed_(EPF_PORTAL_SHEETS.USERS, { 'User ID': 'DRYRUN-AUDIT-1', 'Email ID': 'dryrun.audit@example.invalid', 'Full Name': 'Dry Run Audit Cell', 'Mobile Number': mob,
+      'User Role': 'Auditor', 'Access Level': 'Audit Cell', 'Login Status': 'Active', 'Session Status': 'Active' });
+    epfCache_().put('MEMBER_SESSION_' + memberToken, A, 900); epfCache_().remove('MEMBER_SESSION_STOP_' + A); epfPuSessionStart_(memberToken);
+    EPF_DRY_RUN_.cacheKeys.push('MEMBER_SESSION_' + memberToken);
+    adminToken = 'DRYRUN-OFFICE-' + Utilities.getUuid();
+    epfCache_().put('EPF_ADMIN_SESSION_' + adminToken, JSON.stringify({ userId: 'DRYRUN-ADMIN-1' }), 900);
+    EPF_DRY_RUN_.cacheKeys.push('EPF_ADMIN_SESSION_' + adminToken);
+  });
+  const ask = function (label, typed) { return t.step(label, function () { epfCacheDirty_(); return epfVishwasWho(typed); }); };
+  const all = ask('The number that opens three accounts', mob);
+  const who = (all.result.who || []).map(function (x) { return x.kind; });
+  t.check('member, office and Audit Cell all come back for the one number', all.result.success && who.indexOf('MEMBER') >= 0 && who.indexOf('ADMIN') >= 0 && who.indexOf('AUDIT') >= 0 && who.length === 3, JSON.stringify(all.result.who));
+  const office = (all.result.who || []).filter(function (x) { return x.kind !== 'MEMBER'; });
+  t.check('each office account carries its own sign-in and level', office.every(function (x) { return x.id && x.label; }) && office.some(function (x) { return /Admin-1/.test(x.label); }) && office.some(function (x) { return /Audit Cell/.test(x.label); }), JSON.stringify(office));
+  t.check('the email is only hinted at, never shown whole', office.every(function (x) { return !/@/.test(String(x.name || '')) && (!x.hint || x.hint.indexOf('•') > 0); }), JSON.stringify(office.map(function (x) { return x.hint; })));
+  t.check('no date reaches the browser', !epfDryDatesIn_(all.result, '').length);
+  const one = ask('The office email alone', 'dryrun.audit@example.invalid');
+  t.check('an email opens that one sign-in, so nothing is asked', one.result.success && (one.result.who || []).length === 1 && one.result.who[0].kind === 'AUDIT', JSON.stringify(one.result.who));
+  const none = ask('A number nobody has', '9000000099');
+  t.check('a number of nobody opens no account', none.result.success && !(none.result.who || []).length, JSON.stringify(none.result));
+  const empty = ask('Nothing typed', '');
+  t.check('nothing typed is refused', empty.result.success === false, JSON.stringify(empty.result));
+  t.check('looking for the accounts changes nothing', !all.changes.length && !one.changes.length && !none.changes.length, JSON.stringify(all.changes.concat(one.changes, none.changes)).slice(0, 200));
+  // The office page itself: the level signed in as and the cases of that level.
+  const page = t.step('The office page', function () { epfCacheDirty_(); return epfVishwasOffice(adminToken); });
+  t.check('the office page names the level signed in as', page.result.success && /Admin-1/.test(page.result.label) && page.result.userId === 'DRYRUN-ADMIN-1', JSON.stringify(page.result).slice(0, 300));
+  t.check('it carries the level and nothing of the office work', !epfDryDatesIn_(page.result, '').length && Object.keys(page.result).every(function (k) { return ['success', 'userId', 'label', 'level', 'role', 'name'].indexOf(k) >= 0; }), JSON.stringify(page.result).slice(0, 300));
+  t.check('the office page writes no record (a sheet the portal makes for itself is empty)', page.changes.every(function (c) { return !(c.added || []).length && !(c.changed || []).length && !c.removed; }), JSON.stringify(page.changes).slice(0, 300));
+  const shut = ['', 'wrong', memberToken].map(function (x) { epfCacheDirty_(); return epfVishwasOffice(x); });
+  t.check('a member sign-in, a wrong one and none open no office page', shut.every(function (r) { return r.success === false; }), JSON.stringify(shut).slice(0, 300));
+  const mine = t.step('A member sign-in is still a member sign-in', function () { epfCacheDirty_(); return epfSimpleHome(memberToken, 'MAIN'); });
+  t.check('the member page still opens with the member token', mine.result.success !== false && mine.result.memberId === A, JSON.stringify(mine.result).slice(0, 160));
+}

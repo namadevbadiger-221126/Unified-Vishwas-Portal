@@ -156,6 +156,41 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   with Latin letters through `inScript()` before it is kept; a name typed in the script itself is
   kept as it is. "Write it again from English" is unchanged.
 
+## Version 1.5 (27-12-2026: one sign-in door, and the photo cut by the member)
+
+- **The administrator and the Audit Cell log in here too, through the same door** (owner: "merge admin
+  and audit cell and who have multiple login for him only to be asked as which one to be opened in a
+  different style of language"). `epfVishwasWho` in `app/SimpleApp.js` gives every account a number or
+  email opens: the member, every open row of Users & Access (administrator or Audit Cell, each with its
+  own User ID, level and covered email). **The question comes only when there is more than one**
+  (`pick` in `SimpleAppUI.html`); one account opens straight away, so a plain member never sees it. The
+  names carry the Society's own style, Kannada first: **ಸದಸ್ಯ ಬಂಧು Sadasya Bandhu · My member account**,
+  **ಕಾರ್ಯ ಪಾಲ Karya Pala · The Society office**, **ಲೇಖಾ ದೃಷ್ಟಿ Lekha Drishti · The Audit Cell**.
+  An office sign-in that carries no mobile number goes through **I log in for the Society office** on
+  the first page (`off-id`: email or User ID).
+- The office then signs in with **the code to its own email** (`generateAdminEmailOTP` /
+  `createAdminLoginSession`) or a password **made in this project** (`getAdminPasswordChallenge`,
+  `setAdminPasswordWithEmailOTP`; office passwords are per Apps Script project, as members' are). The
+  code always goes to the row that was chosen, never to the other sign-in that shares the number.
+- **The office page here is the sign-in and nothing else** (owner, same day: "in the Vishwas portal the
+  relative options only be provided extra things not to add here which are not relatively needed"):
+  the level signed in as, the User ID, and **Open the present app**, where every office screen is.
+  `epfVishwasOffice` returns only that; the pending-case counts that were built first were taken out
+  again. The owner chose this on a card: office people are sent to the present app.
+- **The member cuts and zooms the photo**, as when a profile photo is set in WhatsApp (owner: "cannot
+  be customised the size like whatsapp"). Choosing a picture opens **Keep which part?** (`pr-cut`):
+  one finger moves it, two fingers or the slider come closer, the round face of the app is drawn over
+  the square, and only the chosen square (320 px JPEG) is sent. The picture is opened with
+  `createImageBitmap` first, so a photo kind the page cannot draw as a picture is still taken.
+- **Why saving a photo was refused** (owner: "not allowing"): Google asks for the Drive permission only
+  when the code touches Drive, and `epfVishwasStart` never did, so the photo folder could not be made.
+  It now opens the folder, so **one more run of `epfVishwasStart` in the editor allows photos**; until
+  then the app says exactly that instead of a bare refusal.
+- Dry run `epfDryRunOfficeDoor` (13 checks: three accounts on one number, an email that opens one,
+  a number of nobody, the office page read only, a member sign-in refused); all 2,323 pass. Screens
+  pressed through in a browser at 390 px in Crystal and the Society look with made-up office rows.
+  Not yet tested in Apps Script.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in

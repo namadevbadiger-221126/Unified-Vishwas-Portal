@@ -11,7 +11,7 @@ const EPF_VISHWAS_PORTAL_ = 'https://script.google.com/macros/s/AKfycbxy7fZAskM0
 
 // What the member sees at the bottom of the page: आवृत्ति (the reading) and the number.
 // Raise it with every change that is sent to Apps Script.
-const EPF_VISHWAS_VERSION_ = '1.4';
+const EPF_VISHWAS_VERSION_ = '1.5';
 const EPF_VISHWAS_VERSION_AT_ = '27-12-2026';
 
 function doGet(e) {
@@ -35,5 +35,14 @@ function epfVishwasSociety_() {
 function epfVishwasStart() {
   epfCheckSpreadsheetAccess();
   epfCheckEmailSender();
+  // The members' photos are kept in a Drive folder of this project. Google asks for the
+  // Drive permission only when the code touches Drive, so it is touched here: without this
+  // run, "My photo" was refused on the phone (owner, 27-12-2026).
+  try {
+    const folder = epfVishwasPhotoFolder_();
+    console.log('Photo folder ready: ' + folder.getName() + ' (' + folder.getId() + ').');
+  } catch (error) {
+    console.log('The photo folder could not be opened: ' + (error && error.message || error) + '. Press Review permissions and allow Google Drive.');
+  }
   console.log('Unified Vishwas Portal: permissions given. Payment numbers of this project carry the letter ' + epfPnLetter_() + '.');
 }

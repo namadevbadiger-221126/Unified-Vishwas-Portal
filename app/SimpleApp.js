@@ -119,7 +119,15 @@ function epfVishwasPhotoSave(token, dataUrl) {
       'Status': 'PROVISIONAL', 'File ID': file.getId(), 'File Name': blob.getName() });
     epfSafeCall_(function () { epfAppendRecord_('Audit Log', { 'Log ID': epfNewId_('LOG'), 'Date & Time': new Date(), 'User ID': memberId, 'Member ID': memberId, 'Action Performed': 'Uploaded a profile photo (Unified Vishwas Portal)', 'Module': 'Member profile', 'Record ID': memberId }); }, null);
     return { success: true, message: 'Your photo is saved. The office sees it with your details.' };
-  } catch (error) { return { success: false, message: error && error.message || 'Your photo could not be saved.' }; }
+  } catch (error) {
+    const why = String(error && error.message || error || '');
+    // Google asks for the Drive permission only once the code touches Drive. Until the owner
+    // runs epfVishwasStart again, every photo was refused here (owner, 27-12-2026).
+    if (/permission|authoriz|authoris|scope|PERMISSION_DENIED/i.test(why)) {
+      return { success: false, message: 'The app may not keep photos yet. The Society has to allow it once: in the Apps Script editor run epfVishwasStart and press Review permissions. Reason: ' + why };
+    }
+    return { success: false, message: why || 'Your photo could not be saved.' };
+  }
 }
 
 function epfVishwasPhotoRemove(token) {
@@ -129,4 +137,48 @@ function epfVishwasPhotoRemove(token) {
     if (found) epfSetRecordFields_(found.table, found.row, { 'Status': 'REPLACED' });
     return { success: true, message: 'Your photo is taken off.' };
   } catch (error) { return { success: false, message: error && error.message || 'Your photo could not be taken off.' }; }
+}
+
+/* ---------------- the Society office in this app (owner, 27-12-2026) ----------------
+ * "Merge admin and audit cell and who have multiple login for him only to be asked as
+ * which one to be opened": one door for every sign-in. The question comes only when the
+ * number or email opens more than one account; one account opens straight away.
+ * Read only: every rule stays in the portal's own routines (AdminLevel.js, AdminPendingCases.js).
+ */
+function epfVishwasWho(typed) {
+  try {
+    const t = String(typed || '').trim();
+    if (!t) return { success: false, message: 'Enter your mobile number first.' };
+    const who = [];
+    const member = /@/.test(t) ? { status: 'unknown' } : epfGatewayCheckMobile(t);
+    if (['ready', 'noemail', 'waiting'].indexOf(String(member.status || '')) >= 0) {
+      who.push({ kind: 'MEMBER', id: t, label: 'Member', mail: member.status === 'ready', name: '' });
+    }
+    epfOfficeMatches_(epfAdminRows_().records, t).filter(epfOfficeAllowed_).forEach(function (row) {
+      const id = epfOfficeRowId_(row), mail = String(epfReadCell_(row, 'Email ID') || '').trim();
+      if (!id || who.some(function (x) { return x.id === id; })) return;
+      const role = epfOfficeRole_(row), me = epfLvMe_(id, role);
+      who.push({ kind: role === 'AUDITOR' ? 'AUDIT' : 'ADMIN', id: id, label: me.label, level: me.level,
+        mail: mail.indexOf('@') > 0, hint: mail.replace(/^(.)[^@]*(@.*)$/, '$1•••$2'),
+        name: String(epfReadCell_(row, 'Full Name') || epfReadCell_(row, 'User Name') || '').trim() });
+    });
+    return epfClientSafe_({ success: true, who: who, member: String(member.status || ''), message: String(member.message || '') });
+  } catch (error) {
+    return { success: false, message: error && error.message || 'This sign-in could not be checked.' };
+  }
+}
+
+/* What the office sees here: the level signed in as, and nothing else. The office screens
+   themselves stay in the present app (owner, 27-12-2026: in this portal only what is needed). */
+function epfVishwasOffice(token) {
+  try {
+    return epfAuditRun_(token, 'ANY', function (admin) {
+      const me = epfLvMe_(admin.userId, admin.role);
+      const row = epfSafeCall_(function () { return epfLvRow_(admin.userId); }, null);
+      return epfClientSafe_({ success: true, userId: me.userId, label: me.label, level: me.level, role: me.role,
+        name: String(row && (epfReadCell_(row, 'Full Name') || epfReadCell_(row, 'User Name')) || '').trim() });
+    });
+  } catch (error) {
+    return { success: false, message: error && error.message || 'The office page could not be opened.' };
+  }
 }

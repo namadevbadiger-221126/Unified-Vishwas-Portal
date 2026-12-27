@@ -53,6 +53,14 @@ i.lc{font-style:normal;display:block;font-family:var(--head);font-weight:400}
 .hi{font-size:17px;font-weight:600;line-height:1.3;margin:0 0 14px;overflow-wrap:anywhere}.hi i.lc{font-size:22px;color:var(--head2)}
 .mug{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid var(--acc);flex:none;background:#fff}
 .mug.big{width:min(220px,58vw);height:min(220px,58vw);display:block;margin:0 auto 14px}
+/* cutting the photo: the square that is kept, with the round face of the app over it */
+.cutBox{position:relative;width:min(280px,76vw);aspect-ratio:1;margin:0 auto;border-radius:14px;overflow:hidden;background:#000;touch-action:none}
+.cutBox canvas{width:100%;height:100%;display:block;cursor:grab}
+.cutRing{position:absolute;inset:0;pointer-events:none;border-radius:14px;box-shadow:inset 0 0 0 2px var(--acc)}
+.cutRing::after{content:"";position:absolute;inset:8%;border-radius:50%;border:2px dashed rgba(255,255,255,.75)}
+.zoom{display:flex;align-items:center;gap:10px;margin:14px auto 0;width:min(280px,76vw);font-size:14px}
+.zoom .lc{font-size:15px}.zoom span{opacity:.85}
+.zoom input{flex:1;accent-color:var(--acc)}
 .meRow{display:flex;align-items:center;gap:14px}.meRow .hi{margin-bottom:14px;flex:1}
 .me{display:block;margin-top:6px;font-size:13.5px;color:var(--topd);overflow-wrap:anywhere}.me span{display:block}.me :is(.kd,.sa){font-size:17px;color:var(--acc);line-height:1.3}.who .me{margin-top:4px}
 .pay{display:flex;align-items:center;gap:14px;width:100%;margin-top:14px;padding:14px 16px}.pay>div{flex:1}.pay b{font-size:17px;display:block;line-height:1.3}.pay div>span{font-size:14px;color:var(--dim);display:block;line-height:1.35}.pay em,.go{background:var(--btn);color:var(--btni);border:1px solid var(--btnb);border-radius:14px;font-weight:650}.pay em{font-family:var(--head);font-weight:400;font-size:18px;font-style:normal;padding:12px 18px}.pay em i.lc{display:inline}
@@ -192,7 +200,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
   const MEMBER_TAB_SESSION_KEY_ = 'epfSimpleSession';
   // Look and language are kept on this device; the page never starts in the wrong one.
   (function (h) { try { h.look = localStorage.getItem('epfVishwasLook') || SETUP.look || 'crystal'; h.lang = localStorage.getItem('epfVishwasLang') || 'kn'; } catch (e) {} })(document.documentElement.dataset);
-  let currentPortal = '', isPreviewMode = false, memberSessionToken = '';
+  let currentPortal = '', isPreviewMode = false, memberSessionToken = '', officeToken = '';
   document.getElementById('ver').textContent = '';
   if (SETUP.logo) document.documentElement.style.setProperty('--epf-logo', 'url("' + SETUP.logo.replace(/["\\]/g, '') + '")');
 </script>
@@ -242,9 +250,10 @@ const steps = a => { const v = a.slice(-6), mx = Math.max(...v, 1); return `<svg
 // The emblem: a V for Vishwas, closed by a promise.
 const APP = { en: 'Unified Vishwas Portal', sa: 'एकीकृत विश्वास पोर्टल', kn: 'ಏಕೀಕೃತ ವಿಶ್ವಾಸ್ ಪೋರ್ಟಲ್' };
 const icon = w => `<span style="flex:none;display:grid;place-items:center;width:${w}px;height:${w}px;border-radius:${w * .28}px;background:var(--btn);color:var(--btni);border:1px solid var(--edge)"><svg aria-hidden="true" width="${w * .62}" height="${w * .62}" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l13 23L33 9" stroke-width="5"/><path d="M15 9h10" stroke-width="3" opacity=".7"/></svg></span>`;
-const AR = { dhana: ['Money Movement', 'ಧನ ಗತಿ', 'chart', 'धन गति'], profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'] };
+const AR = { dhana: ['Money Movement', 'ಧನ ಗತಿ', 'chart', 'धन गति'], profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'], off: ['Society office', 'ಸಂಘದ ಕಛೇರಿ', 'bank', 'सङ्घकार्यालयः'] };
 // The Society's own names (owner, 26-12-2026): Sanskrit, how it is said, plain English, Kannada script.
-const NM = { quick: ['शीघ्र बन्धु', 'Shighra Bandhu', 'Quick Advance', 'ಶೀಘ್ರ ಬಂಧು'], epay: ['मुद्रा अर्पण', 'Mudra Arpana', 'Easy Pay', 'ಮುದ್ರಾ ಅರ್ಪಣ'], dhana: ['धन गति', 'Dhana Gati', 'Money Movement', 'ಧನ ಗತಿ'], shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'] };
+const NM = { quick: ['शीघ्र बन्धु', 'Shighra Bandhu', 'Quick Advance', 'ಶೀಘ್ರ ಬಂಧು'], epay: ['मुद्रा अर्पण', 'Mudra Arpana', 'Easy Pay', 'ಮುದ್ರಾ ಅರ್ಪಣ'], dhana: ['धन गति', 'Dhana Gati', 'Money Movement', 'ಧನ ಗತಿ'], shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'],
+  sadasya: ['सदस्य बन्धु', 'Sadasya Bandhu', 'My member account', 'ಸದಸ್ಯ ಬಂಧು'], karya: ['कार्य पाल', 'Karya Pala', 'The Society office', 'ಕಾರ್ಯ ಪಾಲ'], lekka: ['लेखा दृष्टि', 'Lekha Drishti', 'The Audit Cell', 'ಲೇಖಾ ದೃಷ್ಟಿ'] };
 /* ---------------- two languages at a time, names in three scripts ---------------- */
 const look = document.documentElement.dataset, WORDS = {}, ASK = {};
 (window.EPF_SIMPLE_WORDS || '').split('\n').forEach(l => { const p = l.split('|'); if (p.length === 3) { if (p[0]) WORDS[p[0]] = [p[1], p[2]]; ASK[p[1]] = ASK[p[1]] || p[2]; } });
@@ -328,7 +337,7 @@ async function work(words, promise, next, bad) {
 }
 // What screens need from the server; asked once, and again after a change.
 let turned = 0;   // until when a page is turning: an answer that comes meanwhile is drawn after it
-const LOAD = { mv: () => mine('epfGetMyMoneyMove'), face: () => mine('epfFaceState'), photo: () => mine('epfVishwasPhoto'), main: () => mine('epfSimpleHome', 'MAIN'), graph: () => mine('epfSimpleHome', 'GRAPH'), rest: () => mine('epfSimpleHome', 'REST'), pay: () => mine('epfGetMemberPayScreen'), tx: () => mine('epfGetMyPayTransactions'), easy: () => mine('epfEasyLoanOpen'), news: () => mine('epfRunPortalAction', 'MEMBER', 'announcements') };
+const LOAD = { off: () => call('epfVishwasOffice', officeToken), mv: () => mine('epfGetMyMoneyMove'), face: () => mine('epfFaceState'), photo: () => mine('epfVishwasPhoto'), main: () => mine('epfSimpleHome', 'MAIN'), graph: () => mine('epfSimpleHome', 'GRAPH'), rest: () => mine('epfSimpleHome', 'REST'), pay: () => mine('epfGetMemberPayScreen'), tx: () => mine('epfGetMyPayTransactions'), easy: () => mine('epfEasyLoanOpen'), news: () => mine('epfRunPortalAction', 'MEMBER', 'announcements') };
 function load(k) {
   if (C[k]) return;
   const box = C[k] = { s: 'wait' }, me = memberSessionToken;
@@ -337,7 +346,7 @@ function load(k) {
 }
 const got = k => C[k] && C[k].s === 'ok' ? C[k].v : null;
 const fresh = (...k) => k.forEach(x => delete C[x]);
-function leave() { try { sessionStorage.removeItem(MEMBER_TAB_SESSION_KEY_); } catch (e) {} memberSessionToken = ''; C = {}; d = {}; st = ['start']; sheet = null; busy = ''; }
+function leave() { try { sessionStorage.removeItem(MEMBER_TAB_SESSION_KEY_); } catch (e) {} memberSessionToken = ''; officeToken = ''; C = {}; d = {}; st = ['start']; sheet = null; busy = ''; }
 function enter(token) { memberSessionToken = token; try { sessionStorage.setItem(MEMBER_TAB_SESSION_KEY_, token); } catch (e) {} C = {}; d = {}; st = ['home']; sheet = null; if (wantFace) { wantFace = false; if (!FACE.has) st.push('face'); } }
 
 /* ---------------- look, language, face login ---------------- */
@@ -554,19 +563,55 @@ function sendNom() {
 }
 
 /* ---------------- the member's photo ---------------- */
-// The picture is made small on the phone itself, so nothing large is sent.
-const smallPhoto = file => new Promise((ok, no) => {
+// The picture is opened on the phone itself; a photo of a phone can be a kind the
+// page cannot draw (HEIC from an iPhone), so the browser's own decoder is tried first.
+const openPic = file => (window.createImageBitmap ? createImageBitmap(file).catch(() => picTag(file)) : picTag(file));
+const picTag = file => new Promise((ok, no) => {
   const img = new Image(), url = URL.createObjectURL(file);
-  img.onerror = () => { URL.revokeObjectURL(url); no(new Error('This file is not a picture. Choose a photo.')); };
-  img.onload = () => {
-    URL.revokeObjectURL(url);
-    const side = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = 320;
-    c.getContext('2d').drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, 320, 320);
-    ok(c.toDataURL('image/jpeg', .82));
-  };
+  img.onerror = () => { URL.revokeObjectURL(url); no(new Error('This file could not be opened as a picture. Choose a photo from your phone, or take one with the camera.')); };
+  img.onload = () => { URL.revokeObjectURL(url); ok(img); };
   img.src = url;
 });
-const savePhoto = file => work('Saving your photo…', smallPhoto(file).then(v => mine('epfVishwasPhotoSave', v)), r => { fresh('photo'); load('photo'); W('Your photo is saved', r.message, [], ['Good', '<'])(); });
+// What the member chose to keep: the middle of the picture (cx, cy) and how much is zoomed in.
+let cut = null;
+const picW = p => p.naturalWidth || p.width, picH = p => p.naturalHeight || p.height;
+const cutBox = () => { const p = cut.pic, side = Math.min(picW(p), picH(p)) / cut.z;
+  return { side: side, x: Math.min(Math.max(cut.cx - side / 2, 0), picW(p) - side), y: Math.min(Math.max(cut.cy - side / 2, 0), picH(p) - side) }; };
+function cutDraw() {
+  const c = $('.view:not(.out) [data-cut]'); if (!c || !cut) return;
+  const b = cutBox(), k = Math.min(2, devicePixelRatio || 1), S = Math.round(c.clientWidth || 280);
+  if (c.width !== S * k) { c.width = c.height = S * k; }
+  const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height);
+  x.drawImage(cut.pic, b.x, b.y, b.side, b.side, 0, 0, c.width, c.height);
+}
+const openCut = file => work('Opening the photo…', openPic(file), pic => {
+  cut = { pic: pic, z: 1, cx: picW(pic) / 2, cy: picH(pic) / 2 };
+  if (st[st.length - 1] !== 'pr-cut') push('pr-cut');
+});
+// Only the part the member kept is sent, as a small square picture.
+const cutPhoto = () => { const b = cutBox(), c = document.createElement('canvas'); c.width = c.height = 320;
+  c.getContext('2d').drawImage(cut.pic, b.x, b.y, b.side, b.side, 0, 0, 320, 320);
+  return c.toDataURL('image/jpeg', .82); };
+const savePhoto = () => work('Saving your photo…', mine('epfVishwasPhotoSave', cutPhoto()), r => { cut = null; fresh('photo'); load('photo'); st.pop(); W('Your photo is saved', r.message, [], ['Good', '<'])(); });
+// The picture is moved with one finger and zoomed with two, as in the phone's own gallery.
+function wireCut(ph) {
+  const c = ph.querySelector('[data-cut]'); if (!c || !cut) return;
+  cutDraw();
+  const slider = ph.querySelector('[data-zoom]');
+  if (slider) { slider.value = String(cut.z); slider.oninput = () => { cut.z = Math.min(6, Math.max(1, Number(slider.value) || 1)); cutDraw(); }; }
+  const at = e => [...e.touches].slice(0, 2), gap = t => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  let last = null, wide = 0, z0 = 1;
+  const move = (dx, dy) => { const b = cutBox(), per = b.side / (c.clientWidth || 280);
+    cut.cx = Math.min(Math.max(cut.cx - dx * per, 0), picW(cut.pic)); cut.cy = Math.min(Math.max(cut.cy - dy * per, 0), picH(cut.pic)); cutDraw(); };
+  c.addEventListener('touchstart', e => { const t = at(e); if (t.length === 2) { wide = gap(t); z0 = cut.z; } else { last = [t[0].clientX, t[0].clientY]; } }, { passive: true });
+  c.addEventListener('touchmove', e => { const t = at(e); e.preventDefault();
+    if (t.length === 2 && wide) { cut.z = Math.min(6, Math.max(1, z0 * gap(t) / wide)); if (slider) slider.value = String(cut.z); cutDraw(); return; }
+    if (last && t.length === 1) { move(t[0].clientX - last[0], t[0].clientY - last[1]); last = [t[0].clientX, t[0].clientY]; } }, { passive: false });
+  c.addEventListener('touchend', () => { last = null; wide = 0; }, { passive: true });
+  c.onpointerdown = e => { if (e.pointerType === 'touch') return; last = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); };
+  c.onpointermove = e => { if (e.pointerType === 'touch' || !last) return; move(e.clientX - last[0], e.clientY - last[1]); last = [e.clientX, e.clientY]; };
+  c.onpointerup = () => { last = null; };
+}
 
 /* ---------------- log in ---------------- */
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -578,16 +623,36 @@ async function proof(word, c) {
   const key = await crypto.subtle.importKey('raw', t.encode(typed.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
   const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: un64(c.salt), iterations: Number(c.iterations), hash: 'SHA-256' }, key, 256);
   const sign = await crypto.subtle.importKey('raw', bits, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  return b64(await crypto.subtle.sign('HMAC', sign, t.encode(c.nonce + ':' + c.challengeId + ':' + c.memberId)));
+  return b64(await crypto.subtle.sign('HMAC', sign, t.encode(c.nonce + ':' + c.challengeId + ':' + (c.memberId || c.userId))));
 }
 const opened = r => { keep('epfSimpleMobile', d.mob || ''); enter(r.token); };
-const who = n => work('Looking for your number…', call('epfGatewayCheckMobile', n), r => {
-  d.mob = n; d.mail = r.status === 'ready';
-  if (r.status === 'ready') return push('login2');
-  if (r.status === 'noemail' || r.status === 'waiting') return push('login2');
-  if (r.status === 'unknown') return W('This number is not in the members’ list', phone(n) + ' is not recorded for any member.', ['Look once more at the ten numbers', 'If your number has changed, give the new one to the Society office', 'New members register in the present app'], ['Correct the number', 'x'], ['Open the present app', PORTAL[1]])();
-  W('Please contact the Society office', r.message || 'This number cannot be used to log in now.', ['Tell the office your name and this mobile number'], ['Correct the number', 'x'])();
+/* Every account this number opens: the member, the Society office and the Audit Cell in one
+   door (owner, 27-12-2026). The question is asked only when there is more than one. */
+const who = n => work('Looking for your number…', call('epfVishwasWho', n), r => {
+  d.mob = n; d.who = r.who || []; d.mail = r.member === 'ready';
+  if (d.who.length > 1) return push('pick');
+  if (d.who.length === 1) return open1(d.who[0]);
+  if (r.member === 'contact') return W('Please contact the Society office', r.message || 'This number cannot be used to log in now.', ['Tell the office your name and this mobile number'], ['Correct the number', 'x'])();
+  W('This opens no account', asTyped(n) + ' is not recorded for any member, and it is no office sign-in either.', [/^\d{10}$/.test(n) ? 'Look once more at the ten numbers' : 'Look once more at the email or the User ID', 'If your number has changed, give the new one to the Society office', 'New members register in the present app'], ['Correct it', 'x'], ['Open the present app', PORTAL[1]])();
 });
+// Which of the Society's names each account carries.
+const asTyped = n => /^\d{10}$/.test(String(n || '')) ? phone(n) : String(n || '');
+const kindOf = a => a.kind === 'MEMBER' ? 'sadasya' : a.kind === 'AUDIT' ? 'lekka' : 'karya';
+const open1 = a => { d.off = a.kind === 'MEMBER' ? null : a; push(a.kind === 'MEMBER' ? 'login2' : 'off2'); };
+// The office signs in with the code to its own email, or with a password made in THIS app.
+const offIn = r => { keep('epfSimpleMobile', d.mob || ''); const off = d.off; officeToken = r.token; memberSessionToken = ''; C = {}; d = { off: off }; sheet = null; st = ['office']; };
+const offCode = () => work('Sending the code…', call('generateAdminEmailOTP', d.off.id).catch(e => { if (/wait one minute/i.test(plain(e))) return { success: true }; throw e; }), () => { if (st[st.length - 1] !== 'off-code') push('off-code'); });
+const offEnter = v => work('Opening the office…', call('createAdminLoginSession', d.off.id, v), offIn, r => { clear(); W('This code is not right', r.message || 'The numbers do not match the email.', ['Use the newest email from the Society', 'Press the six numbers again'], ['Try again', 'x'], ['Send a new code', () => { st.pop(); offCode(); }])(); return true; });
+const offWord = v => work('Checking your password…', call('getAdminPasswordChallenge', d.off.id).then(async c => c.success ? call('createAdminPasswordLoginSession', d.off.id, c.challengeId, await proof(v, c)) : c), offIn, r => { clear(); W('You could not log in', /not set|did not match/i.test(r.message || '') ? 'This app keeps its own passwords, so a password made in the present app is not known here.' : r.message || 'The password is not right.', ['Go back and take a code by email'].concat(d.off.mail ? ['Or put your own password into this app, with a code'] : []), ['Try again', 'x'], d.off.mail ? ['Use my own password here', () => { st.pop(); push('off-own'); }] : null)(); return true; });
+async function offSave(v) {
+  if (!window.crypto || !crypto.subtle) throw new Error('This browser cannot keep a password safely. Choose Code by email.');
+  const salt = crypto.getRandomValues(new Uint8Array(16)), rounds = 600000;
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(d.word.normalize('NFKC')), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt, iterations: rounds, hash: 'SHA-256' }, key, 256);
+  return call('setAdminPasswordWithEmailOTP', d.off.id, v, b64(salt), b64(bits), rounds);
+}
+const offOwn = v => work('Keeping your password…', offSave(v), () => { const w = d.word; d.word = ''; setTimeout(() => offWord(w), 0); }, r => { clear(); W('This code is not right', r.message || 'The numbers do not match the email.', ['Use the newest email from the Society', 'Press the six numbers again'], ['Try again', 'x'], ['Send a new code', () => { st.pop(); offCode2(); }])(); return true; });
+const offCode2 = () => work('Sending the code…', call('generateAdminEmailOTP', d.off.id).catch(e => { if (/wait one minute/i.test(plain(e))) return { success: true }; throw e; }), () => { if (st[st.length - 1] !== 'off-own2') push('off-own2'); });
 // Asked again within a minute: the code sent just before is still the right one, so its page opens.
 const sendCode = (use, page) => work('Sending the code…', call('generateMemberEmailOTP', d.mob, use).catch(e => { if (/wait one minute/i.test(plain(e))) return { success: true }; throw e; }), () => { if (st[st.length - 1] !== page) push(page); });
 const code = () => sendCode('', 'login3');
@@ -625,7 +690,7 @@ const waits = () => {
   return out;
 };
 
-const N = { mv: ['mv'], 'mv-one': ['mv'], face: ['face'], photo: ['photo'], 'pr-photo': ['photo'], profile: ['rest'], 'pr-see1': ['rest'], 'pr-see2': ['rest'], 'pr-see3': ['rest'], 'pr-see4': ['rest'], 'pr-ch': ['rest'], 'pr-nom': ['rest'], 'pr-nwhy': ['rest'], 'nm-rel': ['rest'], 'pr-mar': ['rest'], 'pr-lvl': ['rest'],
+const N = { office: ['off'], mv: ['mv'], 'mv-one': ['mv'], face: ['face'], photo: ['photo'], 'pr-photo': ['photo'], profile: ['rest'], 'pr-see1': ['rest'], 'pr-see2': ['rest'], 'pr-see3': ['rest'], 'pr-see4': ['rest'], 'pr-ch': ['rest'], 'pr-nom': ['rest'], 'pr-nwhy': ['rest'], 'nm-rel': ['rest'], 'pr-mar': ['rest'], 'pr-lvl': ['rest'],
   shares: ['main'], 'sh-see': ['main', 'graph'], 'sh-last': ['tx'], 'sh-buy': ['pay'], loan: ['main'], 'ln-which': ['main'], 'loan-see': ['main'], 'ln-end': ['main', 'pay'], 'ln-int': ['main', 'pay'], 'ln-last': ['main', 'tx'], 'ln-type': ['main', 'easy'], 'ln-track': ['main'],
   meet: ['rest'], 'mt-next': ['rest'], 'mt-ag': ['rest'], 'mt-vote': ['rest'], 'mt-min': ['rest'], 'mt-news': ['rest', 'news'], pay: ['main', 'pay'], 'pay-loan': ['main', 'pay'], 'pay-bank': ['pay'], 'pay-for': ['main', 'pay'], 'pay-rest': ['main', 'pay'], 'help-seen': ['rest'], 'help-mine': ['rest'] };
 // Shown at once, drawn again when these arrive.
@@ -653,16 +718,38 @@ face: () => { const f = got('face'), on = f.devices; return { a: 'set', q: FACE.
 'face-ok': () => ({ a: 'set', b: done('Face login is on', 'Next time, press “Look at my face”.'), g: ['Go home', 'home'], end: 1 }),
 
 /* log in */
-login: () => ({ a: 'login', n: [1, 3], q: 'Your mobile number', kn: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ', x: 'The number the Society has for you. This phone remembers it.', in: { type: 'num', len: 10, start: keep('epfSimpleMobile'), save: who }, g: ['Continue'], h: 'The app finds you by your mobile number. If you have a new number, the Society office changes it for you.', alt: ['Open the present app', PORTAL[1]] }),
+login: () => ({ a: 'login', n: [1, 3], q: 'Your mobile number', kn: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ', x: 'The number the Society has for you. This phone remembers it.', in: { type: 'num', len: 10, start: keep('epfSimpleMobile'), save: who }, g: ['Continue'], h: 'The app finds you by your mobile number. If you have a new number, the Society office changes it for you. An administrator or the Audit Cell can log in with the email or the User ID of their own row instead.', alt: ['I log in for the Society office', 'off-id'] }),
+'off-id': () => ({ a: 'login', n: [1, 4], q: 'Your office email or User ID', kn: 'ಕಛೇರಿ ಇಮೇಲ್', x: 'The email on your own row of Users & Access, or the User ID such as ADMIN-1.', in: { type: 'text', label: 'Email or User ID', save: v => who(v.trim()), ok: v => v.trim().length < 3 ? 'Write the email or the User ID.' : '' }, g: ['Continue'], alt: ['I am a member', '<'], h: 'Your mobile number works too when it stands on your row of Users & Access. If one number carries two sign-ins, the app asks which of them to open.' }),
 login2: () => ({ a: 'login', n: [2, 3], q: 'How do you want to log in?', kn: 'ಹೇಗೆ ಲಾಗಿನ್ ಆಗಬೇಕು?', x: phone(d.mob), o: [O('Code by email', 'We send six numbers', d.mail ? code : W('No email is registered for you', 'A code can be sent only to an email the Society has for you.', ['Log in with your password now', 'Then add your email under My profile'], ['Use my password', 'login-pw'], ['Go back', 'x']), 'chat'), O('Password', 'CS and your mobile number, or the one you made here', 'login-pw', 'lock')] }),
 'login-pw': () => ({ a: 'login', n: [3, 3], q: 'Your password', kn: 'ಪಾಸ್‌ವರ್ಡ್', x: 'CS and your mobile number: CS' + d.mob + '. The password of the present app works here only after you put it here once.', in: { type: 'text', label: 'Password', mode: 'password', save: checkWord, ok: v => v ? '' : 'Enter your password first.' }, g: ['Open the app'], alt: d.mail ? ['Use my own password here', () => { st.pop(); push('login-own'); }] : null, h: 'This app keeps its own passwords. Until you put one here, it is CS and your mobile number, also when you have another password in the present app. To log in without a password, go back and choose <b>Code by email</b>.' }),
 'login-own': () => ({ a: 'login', n: [3, 3], q: 'Your own password', kn: 'ನಿಮ್ಮ ಸ್ವಂತ ಪಾಸ್‌ವರ್ಡ್', x: 'The one of the present app, or a new one. We then send a code to your email, once.', in: { type: 'text', label: 'Password', mode: 'password', save: v => { d.word = v; sendCode('PASSWORD_SETUP', 'login-own2'); }, ok: v => (v || '').length < 12 || v.length > 128 ? 'A password has at least 12 letters or numbers.' : '' }, g: ['Continue'] }),
 'login-own2': () => ({ a: 'login', n: [3, 3], q: 'The code from your email', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'Six numbers. Look in Spam too if you do not see it.', in: { type: 'num', len: 6, save: ownPassword }, g: ['Open the app'], alt: ['Send a new code', () => sendCode('PASSWORD_SETUP', 'login-own2')] }),
 login3: () => ({ a: 'login', n: [3, 3], q: 'The code from your email', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'Six numbers. Look in Spam too if you do not see it.', in: { type: 'num', len: 6, save: checkCode }, g: ['Open the app'], alt: ['Send a new code', () => { st.pop(); code(); }] }),
 
+/* the Society office and the Audit Cell, one door (owner, 27-12-2026) */
+pick: () => ({ a: 'login', n: [2, 4], q: 'Which account do you want to open?', kn: 'ಯಾವ ಖಾತೆ ತೆರೆಯಬೇಕು?', x: asTyped(d.mob) + ' opens ' + d.who.length + ' accounts. Open one now; the others wait as they are.',
+  o: d.who.map(a => ON(kindOf(a), a.kind === 'MEMBER' ? '' : a.label + (a.name ? ' · ' + a.name : ''), () => open1(a), a.kind === 'MEMBER' ? 'user' : a.kind === 'AUDIT' ? 'gem' : 'bank')),
+  h: 'One mobile number can belong to a member, to the Society office and to the Audit Cell. Each is opened on its own, with its own code or password, so that the work of one is never done in the name of another. Everyone else sees this question only when they really have two accounts.' }),
+off2: () => ({ a: 'login', n: [3, 4], q: 'How do you want to log in?', kn: 'ಹೇಗೆ ಲಾಗಿನ್ ಆಗಬೇಕು?', x: d.off.label + (d.off.hint ? ' · ' + d.off.hint : ''),
+  o: [O('Code by email', 'We send six numbers', d.off.mail ? offCode : W('No email is on this sign-in', 'A code can go only to the email in Users & Access.', ['Give that sign-in an email in Users & Access', 'Or log in with the password of this app'], ['Use the password', 'off-pw'], ['Go back', 'x']), 'chat'),
+    O('Password', 'The one made in this app', 'off-pw', 'lock')], h: 'The code goes to the email that stands on your own row of Users & Access, not to the other sign-in that shares your number.' }),
+'off-code': () => ({ a: 'login', n: [4, 4], q: 'The code from your email', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'Six numbers. Look in Spam too if you do not see it.', in: { type: 'num', len: 6, save: offEnter }, g: ['Open the office'], alt: ['Send a new code', () => { st.pop(); offCode(); }] }),
+'off-pw': () => ({ a: 'login', n: [4, 4], q: 'Your password', kn: 'ಪಾಸ್‌ವರ್ಡ್', x: 'This app keeps its own passwords, apart from the present app.', in: { type: 'text', label: 'Password', mode: 'password', save: offWord, ok: v => v ? '' : 'Enter your password first.' }, g: ['Open the office'], alt: d.off.mail ? ['Use my own password here', () => { st.pop(); push('off-own'); }] : null }),
+'off-own': () => ({ a: 'login', n: [4, 4], q: 'Your own password', kn: 'ನಿಮ್ಮ ಸ್ವಂತ ಪಾಸ್‌ವರ್ಡ್', x: 'The one of the present app, or a new one. We then send a code to your email, once.', in: { type: 'text', label: 'Password', mode: 'password', save: v => { d.word = v; offCode2(); }, ok: v => (v || '').length < 12 || v.length > 128 ? 'A password has at least 12 letters or numbers.' : '' }, g: ['Continue'] }),
+'off-own2': () => ({ a: 'login', n: [4, 4], q: 'The code from your email', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'Six numbers. Look in Spam too if you do not see it.', in: { type: 'num', len: 6, save: offOwn }, g: ['Open the office'], alt: ['Send a new code', () => offCode2()] }),
+office: () => { const o = got('off');
+  return { a: 'off', nm: o.role === 'AUDITOR' ? 'lekka' : 'karya', q: 'Namaste' + (o.name ? ', ' + o.name.split(' ')[0] : ''), kn: 'ನಮಸ್ತೆ',
+    b: rows([['Signed in as', o.label], ['Sign-in', o.userId]]) + '<p class="tip">This app is the members\' app. The office screens are in the present app, where you are already signed in as the same person.</p>',
+    o: [O('Open the present app', 'Every office screen is there', PORTAL[1], 'go'), O('Log out', 'Close this account on this phone', bye, 'lock')], end: 1,
+    h: 'The Vishwas portal keeps only what a member needs. Your sign-in is here so that one number opens the right account, and the office work itself stays in the present app.' }; },
+
 /* profile */
 profile: () => ({ a: 'profile', q: 'What do you want to do?', kn: 'ಏನು ಮಾಡಬೇಕು?', top: 4, o: [O('See my details', 'Name, Member ID, contact', 'pr-see1', 'user'), O('Correct a detail', 'Something is old or missing', 'pr-ch', 'edit'), O('My photo', got('photo') && got('photo').photo ? 'A photo is on your record' : 'Put your own photo in the app', 'pr-photo', 'user'), O('My nominee', noms().length ? noms().map(n => n['Nominee Name']).join(', ') : 'None on record yet', 'pr-nom', 'heart')], h: 'To only look, choose <b>See my details</b>. Nothing can change there. If your email, marriage status or pay level is new, choose <b>Correct a detail</b>.' }),
-'pr-photo': () => { const p = got('photo') && got('photo').photo; return { a: 'profile', q: p ? 'Your photo' : 'Put your photo here', kn: p ? 'ನಿಮ್ಮ ಫೋಟೋ' : 'ಫೋಟೋ ಸೇರಿಸಿ', x: p ? 'The office sees it with your details. You can change it whenever you like.' : 'Choose a photo of your face from this phone. The app makes it small and sends it to the Society.', b: (p ? `<img class="mug big" src="${esc(p)}" alt="Your photo">` : '') + (p ? flag(got('photo').status === 'CONFIRMED' ? 'ADMIN2' : 'PROVISIONAL', 1) : ''), in: { type: 'file', label: p ? 'Choose another photo' : 'Choose a photo', hint: 'A picture from this phone', save: savePhoto }, alt: p ? ['Take my photo off', W('Take your photo off?', 'The app then shows the Society logo again.', [], ['Take it off', () => work('Taking it off…', mine('epfVishwasPhotoRemove'), () => { fresh('photo'); st.pop(); })], ['No, keep it', 'x'])] : null }; },
+'pr-photo': () => { const p = got('photo') && got('photo').photo; return { a: 'profile', q: p ? 'Your photo' : 'Put your photo here', kn: p ? 'ನಿಮ್ಮ ಫೋಟೋ' : 'ಫೋಟೋ ಸೇರಿಸಿ', x: p ? 'The office sees it with your details. You can change it whenever you like.' : 'Choose a photo of your face from this phone. The app makes it small and sends it to the Society.', b: (p ? `<img class="mug big" src="${esc(p)}" alt="Your photo">` : '') + (p ? flag(got('photo').status === 'CONFIRMED' ? 'ADMIN2' : 'PROVISIONAL', 1) : ''), in: { type: 'file', label: p ? 'Choose another photo' : 'Choose a photo', hint: 'A picture from this phone', save: openCut }, alt: p ? ['Take my photo off', W('Take your photo off?', 'The app then shows the Society logo again.', [], ['Take it off', () => work('Taking it off…', mine('epfVishwasPhotoRemove'), () => { fresh('photo'); st.pop(); })], ['No, keep it', 'x'])] : null }; },
+'pr-cut': () => ({ a: 'profile', q: 'Keep which part?', kn: 'ಯಾವ ಭಾಗ?', x: 'Move the photo with one finger and open two fingers to come closer. Only the square is kept.',
+  b: `<div class="cutBox"><canvas data-cut width="560" height="560" aria-label="Your photo"></canvas><span class="cutRing"></span></div>`
+    + `<label class="zoom"><i class="lc" lang="${L()}">${loc('Closer')}</i><span>Closer</span><input type="range" data-zoom min="1" max="6" step="0.02" value="1" aria-label="Closer"></label>`,
+  g: ['Save this photo', savePhoto], alt: ['Choose another photo', () => { cut = null; st.pop(); }] }),
 'pr-see1': () => ({ a: 'profile', n: [1, 4], hero: `<div class="duo">${ring(known() / 8, 104, known() + ' of 8', '', known() + ' of 8 details recorded')}<div><p class="fig" style="font-size:26px">${esc(V('Full Name'))}</p><span class="sub">${known()} of your 8 details are recorded</span></div></div>`, q: 'Your membership', kn: 'ಸದಸ್ಯತ್ವ', b: rows([['Member ID', V('Member ID')], ['Member since', day(V('Date of Admission'))], ['Status', V('Membership Status')], ['Date of birth', day(V('Date of Birth'))]]), g: ['Next: how we reach you', 'pr-see2'] }),
 'pr-see2': () => { const f = det().flags || {}; return { a: 'profile', n: [2, 4], q: 'How we reach you', kn: 'ಸಂಪರ್ಕ', b: rows([['Mobile', phone(V('Mobile Number')) || 'Not recorded'], ['Email', V('Email ID') || 'Not recorded'], ['Address', V('Residential Address') || 'Not recorded']]) + (f['Email ID'] ? '<p class="x">Your email:</p>' + flag(f['Email ID'], 1) : ''), g: ['Next: your work', 'pr-see3'] }; },
 'pr-see3': () => ({ a: 'profile', n: [3, 4], q: 'Your work', kn: 'ಉದ್ಯೋಗ', b: rows([['Employee ID', V('Employee ID')], ['Designation', V('Designation') || 'Not recorded'], ['Office', V('Office / Regional Office')], ['Joined EPFO', day(V('Date of Joining EPFO'))], ['Pay level', V('7th CPC Pay Level') || 'Not recorded'], ['Marriage status', V('Marital Status') || 'Not recorded']]), g: ['Next: your accounts', 'pr-see4'] }),
@@ -879,7 +966,7 @@ const fbAsk = () => { const at = Number(keep(FB_KEY) || 0); return !at || Date.n
 let byeOn = 0;
 function bye() {
   clearTimeout(byeOn);
-  const token = memberSessionToken, ask = token && fbAsk();
+  const token = memberSessionToken, ask = token && fbAsk();   // an office sign-in is not asked, as in the present apps
   const chips = (list, kind) => list.map(x => `<button type="button" class="fbC" data-fb="${kind}" data-code="${x[0]}">${esc(x[1])}</button>`).join('');
   const w = document.createElement('div'); w.className = 'bye'; w.setAttribute('role', 'status');
   w.innerHTML = `<div class="byeIn"><span class="byeBio">${BIO}</span><span class="sw"><i></i><b>ON</b><b>OFF</b></span>`
@@ -962,7 +1049,7 @@ let shownDepth = 0, more = false, sheetWas = false;
 function draw() {
   const ph = $('#ph'), id = st[st.length - 1], was = ph.querySelector('.view:not(.out)'), old = was && was.querySelector('.scr'), top = old && shown === id ? old.scrollTop : 0, moved = shown !== id, back = st.length < shownDepth; acts = []; shown = id; shownDepth = st.length;
   if (moved) { clear(); more = false; clearTimeout(onIts); }   // nothing typed on one page may appear on the next
-  if (memberSessionToken) (Q[id] || []).concat(N[id] || []).forEach(load);
+  if (memberSessionToken || officeToken) (Q[id] || []).concat(N[id] || []).forEach(load);
   let s = null, html = '';
   if (id === 'home') html = homePage();
   else {
@@ -976,7 +1063,7 @@ function draw() {
       (s.in ? `<div${list.length ? ' style="margin-top:14px"' : ''}>${inputBox(s.in, s)}</div>` : '') +
       (s.g ? bt('go', both(s.g[0]), () => s.g[1] ? go(s.g[1]) : enterIt(s.in)) : '') + (s.alt ? bt('alt', both(s.alt[0]), () => go(s.alt[1])) : '') +
       (s.h ? bt('ask', both(tip ? 'Close the explanation' : 'Not sure? Explain it to me'), () => { tip = !tip; draw(); const t = $('.tip.h'); if (t) t.scrollIntoView({ block: 'nearest' }); }, `aria-expanded="${tip}"`) + (tip ? `<p class="tip h">${s.h}</p>` : '') : '') +
-      `</div>${s.a === 'login' && !footGone ? foot3() : ''}<div class="bar">${s.end || st.length < 2 ? '' : tab('Back', () => go('<'))}${memberSessionToken ? tab('Home', () => go('home')) : ''}${memberSessionToken && s.a !== 'help' ? tab('Help', () => go('help')) : ''}${memberSessionToken || id === 'lang' ? '' : tab('Settings', () => go('set'))}</div>`;
+      `</div>${s.a === 'login' && !footGone ? foot3() : ''}<div class="bar">${s.end || st.length < 2 ? '' : tab('Back', () => go('<'))}${memberSessionToken ? tab('Home', () => go('home')) : ''}${memberSessionToken && s.a !== 'help' ? tab('Help', () => go('help')) : ''}${memberSessionToken || officeToken || id === 'lang' ? '' : tab('Settings', () => go('set'))}${officeToken && s.a === 'off' ? bioTab() : ''}</div>`;
     if (/<div class="bar"><\/div>$/.test(html)) html = html.slice(0, -23);
   }
   html = `<div class="view${id === 'home' ? ' home' : ''}">${html}</div>`;
@@ -989,6 +1076,7 @@ function draw() {
   const scr = ph.querySelector('.view:not(.out) .scr'); if (scr) scr.scrollTop = top;
   wire(ph); ph.querySelectorAll('.view:not(.out) [data-i],.veil [data-i]').forEach(b => { b.onclick = e => acts[b.dataset.i](e); });
   if (s && s.in) wireInput(ph.querySelector('.view:not(.out)'), s.in);
+  else if (s) wireCut(ph.querySelector('.view:not(.out)'));
   if (!footGone && ph.querySelector('.foot3') && !footAt) footAt = setTimeout(() => { footGone = true; const f = $('.foot3'); if (!f) return; f.classList.add('out'); setTimeout(() => { if (f.isConnected) f.remove(); }, 700); }, 10000);
   const qr = ph.querySelector('[data-qr]');
   // The payment page hides the place when the Society's UPI ID is not entered: say so.
@@ -1005,6 +1093,7 @@ function goesOn(i, k) {
   onIts = setTimeout(() => { if (!busy && !sheet && (d.k || '').length === i.len) enterIt(i); }, 260);
 }
 function wireInput(ph, i) {
+  wireCut(ph);   // the photo being cut stands on a page of its own, with no box to fill
   const n = ph.querySelector('[data-num]'); if (n) { const show = () => { const k = d.k || ''; n.textContent = !k ? '\u00a0' : i.money ? rs(k) : i.len === 10 ? phone(k) : k; }; show(); const press = x => { if (d.old && /^\d$/.test(x)) d.k = ''; d.old = false; /* a remembered number gives way to a new one */ d.k = x === 'Clear' ? '' : x === '⌫' ? (d.k || '').slice(0, -1) : (d.k || '').length < i.len ? (i.min && !d.k && x === '0' ? '' : (d.k || '') + x) : d.k; show(); goesOn(i, d.k || ''); }; pasteNum = v => { v = v.replace(/\D/g, ''); if (i.len === 10) v = v.slice(-10); if (v && v.length <= i.len) { d.old = false; d.k = v; show(); goesOn(i, v); } }; ph.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => press(b.dataset.key); }); numKeys = x => x === 'Enter' ? enterIt(i) : press(x); } else numKeys = pasteNum = null;
   const t = ph.querySelector('[data-txt]'); if (t) { t.oninput = () => { d.t = t.value; }; if (!i.rows) t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enterIt(i); } }; }
   const eye = ph.querySelector('[data-show]'); if (eye && t) eye.onchange = () => { t.type = eye.checked ? 'text' : 'password'; };
