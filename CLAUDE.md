@@ -205,6 +205,18 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   home-screen apps in Share), so those members pick the screenshot from Photos.
 - Everything else the owner has asked for in this project is in: see the sections above.
 
+## Version 1.7 (27-12-2026: the payment page carries what the present apps' page carries)
+
+- The owner's screenshot of 1.5 (Amsha Nidhi, Step 3 of 4, Scan and pay ₹525): only the QR and one half-hidden
+  line "I am on the phone with my UPI app"; no UPI ID, no Copy, no Save the QR picture, no app buttons in sight. They
+  were all there, but one press away inside the window of `MemberPayUI.html`, behind a line that did not say so.
+- `pay-qr` in `SimpleAppUI.html` now shows on the page itself, under the QR: **Pay to, UPI ID, Amount to type**
+  (from `epfGetPublicPaymentQr`, the same details the QR is made from; `UPI`, `upiRows`), **Copy the UPI ID** (copies at
+  once), and the device's own app line named as it is: **Pay with CRED · Pay with Google Pay** on an iPhone, **Open my
+  UPI app** on Android, **Save the QR picture** on a computer; that line opens the present apps' window, where those
+  buttons and Save the QR picture are. **No link or QR was changed**: the links are still made only in `MemberPayUI.html`.
+- The heading cut at the top in the screenshot was the page scrolled under the step band, not a fault.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in
