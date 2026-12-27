@@ -191,6 +191,20 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   pressed through in a browser at 390 px in Crystal and the Society look with made-up office rows.
   Not yet tested in Apps Script.
 
+## Version 1.6 (27-12-2026: the receipt shared from the UPI app)
+
+- Checked every ask of this project against the code, one by one, after the owner wrote "include everything
+  carefully". One thing only was missing: a receipt **shared straight into the app from the UPI app** (Android).
+  The icon page already kept it (`sw.js`, `app.js`, `share_target` in the manifest) and handed it over, but the
+  page took it with `MemberPayUI.html`'s own listener, which looks for the present apps' login screen and so
+  failed here without a word.
+- `SimpleAppUI.html` now takes it itself (`shared`, `takeShared`, one `message` listener, origin `LAUNCH` and the
+  top window only, a picture of at most 20 MB): the payment screens open at **Choose the receipt** with that
+  picture already being read, as if the member had pressed "I have already paid". Signed out, it is kept until the
+  sign-in (`enter`). Nothing is recorded before Send. iPhones have no such sharing (Apple does not list
+  home-screen apps in Share), so those members pick the screenshot from Photos.
+- Everything else the owner has asked for in this project is in: see the sections above.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in

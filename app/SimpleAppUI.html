@@ -347,7 +347,7 @@ function load(k) {
 const got = k => C[k] && C[k].s === 'ok' ? C[k].v : null;
 const fresh = (...k) => k.forEach(x => delete C[x]);
 function leave() { try { sessionStorage.removeItem(MEMBER_TAB_SESSION_KEY_); } catch (e) {} memberSessionToken = ''; officeToken = ''; C = {}; d = {}; st = ['start']; sheet = null; busy = ''; }
-function enter(token) { memberSessionToken = token; try { sessionStorage.setItem(MEMBER_TAB_SESSION_KEY_, token); } catch (e) {} C = {}; d = {}; st = ['home']; sheet = null; if (wantFace) { wantFace = false; if (!FACE.has) st.push('face'); } }
+function enter(token) { memberSessionToken = token; try { sessionStorage.setItem(MEMBER_TAB_SESSION_KEY_, token); } catch (e) {} C = {}; d = {}; st = ['home']; sheet = null; if (wantFace) { wantFace = false; if (!FACE.has) st.push('face'); }  if (shared) setTimeout(takeShared, 300); }
 
 /* ---------------- look, language, face login ---------------- */
 function setLook(k, v) { look[k] = v; keep(k === 'look' ? 'epfVishwasLook' : 'epfVishwasLang', v); }
@@ -438,6 +438,24 @@ function receipt(file) {
     nextPay();
   }, r => { if (!r.duplicate && !/already with the Society/i.test(r.message || '')) return false; W('This receipt is already with the Society', r.message, ['You do not need to send it again', 'You see it under My shares or My loans'], ['Go home', 'home'], ['Choose another receipt', 'x'])(); return true; });
 }
+// A receipt shared into the app from the UPI app itself (Android). The page of the app icon keeps
+// it and hands it over here; nothing is recorded before the member presses Send.
+let shared = null;
+function takeShared() {
+  const f = shared; shared = null;
+  if (!f || !memberSessionToken) return;
+  d.p = { what: 'Your payment', amt: 0, primary: null, area: 'pay' };
+  st = ['home', 'pay', 'pay-rec']; sheet = null; draw();
+  receipt(f);
+}
+window.addEventListener('message', e => {
+  if (e.origin !== LAUNCH || e.source !== window.top || !e.data || e.data.type !== 'epf-shared-receipt' || !(e.data.file instanceof Blob)) return;
+  const f = e.data.file;
+  try { window.top.postMessage({ type: 'epf-share-used' }, LAUNCH); } catch (x) {}
+  if (!/^image\//.test(f.type) || f.size > 20 * 1024 * 1024) return;
+  shared = new File([f], String(e.data.name || 'receipt').slice(0, 120), { type: f.type });
+  if (memberSessionToken) takeShared();
+});
 const typed = () => { const p = d.p; if (p.easy) { p.r = { pi: '', read: {} }; p.f = {}; nextPay(); return; } work('Opening…', mine('epfSmartPaymentTyped'), r => { p.r = r; p.f = {}; nextPay(); }); };
 // Only what is still open is asked, then the payment is worked out by the server.
 function nextPay() {
