@@ -78,12 +78,14 @@
   };
 
   /* ---------- the app and this page talk to each other ---------- */
+  let first = params.get('face') === '1';
   const listen = function (frame) {
     window.addEventListener('message', function (e) {
       const m = e.data;
       if (!m || !e.source || !/^https:\/\/[a-z0-9-]+-script\.googleusercontent\.com$/.test(e.origin)) return;
       const say = function (x) { e.source.postMessage(x, e.origin); };
-      const state = function () { canFace().then(function (can) { say({ type: 'epf-face-state', can: can, has: keyIds().length > 0 }); }); };
+      // start: this page was opened by "Register my face", so the app goes on to the first login (said once).
+      const state = function () { canFace().then(function (can) { say({ type: 'epf-face-state', can: can, has: keyIds().length > 0, start: first }); first = false; }); };
       if (m.type === 'epf-face-ready') return state();
       if (m.type === 'epf-face-drop') { keep(HAS, null); return state(); }
       if (m.type === 'epf-face-get' || m.type === 'epf-face-make') {

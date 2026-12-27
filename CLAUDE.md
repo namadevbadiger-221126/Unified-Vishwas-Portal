@@ -43,6 +43,51 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
 | `tests/` | Dry-run scenarios with made-up workbooks |
 | `update.ps1` | Makes and updates the Apps Script project |
 
+## Fixed after the owner's first live use (27-12-2026)
+
+- **Login on a desktop.** Two causes found and corrected in `app/SimpleAppUI.html`:
+  (1) the keyboard. A physical Enter inside the number page was swallowed when the
+  focus stood on a key button, and a remembered mobile number was typed on to
+  instead of replaced, so the number sent was wrong; pasting a code did nothing.
+  Now a digit after a remembered number starts afresh, Enter always sends, and a
+  pasted code is taken (digits only).
+  (2) **a password made in the present app is not known here** (each Apps Script
+  project keeps its own). The refusal now says so, and **Use my own password
+  here** puts that password in this app with a code from the email
+  (`setMemberPasswordWithEmailOTP`, the portal's own routine, 600,000 rounds in
+  the browser). A code asked again within a minute keeps the one just sent
+  instead of failing. Login pages also have **Show the password** and the login
+  box takes the keyboard again after a message.
+- **The Society logo is the press button of every option**, as in the two present
+  apps: options, home gates, the payment line and the waiting line. Only a press
+  on the logo opens; beside it the card shows "ಮುಂದುವರಿಯಲು ಲೋಗೋ ಒತ್ತಿ / Click on
+  the logo to proceed" and lights the logo. Keyboard and screen readers open at
+  once. Never on Continue, Back, Save, tabs or the bottom bar (`press1()` and the
+  one listener in `SimpleAppUI.html`; a new option button needs only `press1()`).
+- **Registering the face the first time.** A browser page of the app cannot ask the
+  phone, so **Register my face** (first page, and Settings) opens the icon page
+  with `?launch=1&face=1`; it tells the app to start (`start` in the
+  `epf-face-state` message, `app.js`), the app asks for the mobile number, and the
+  page that turns face login on opens by itself after the login. No icon has to be
+  put on the phone first.
+- **The member's name in Kannada or Sanskrit.** The record has only the English
+  spelling, so `inScript()` writes it in the chosen script (display only, nothing
+  saved in the Society's records) and it stands on the band of every page and in
+  the greeting. Settings → **My name in Kannada / Sanskrit** corrects it; the
+  correction stays on that device (`epfVishwasName:<language>`).
+- **Profile photo** (`epfVishwasPhoto`, `epfVishwasPhotoSave`,
+  `epfVishwasPhotoRemove` in `app/SimpleApp.js`; My profile → My photo). The phone
+  makes the picture 320 px square JPEG; it is kept in the Drive folder "EPF Member
+  Photos" of this project and named in the sheet **Member Photos** (Photo ID,
+  Member ID, Uploaded At, Status, File ID, File Name). Member-given, so it carries
+  the red **Provisional** flag; **no office screen confirms it yet** (that would
+  mean changing the two present apps, which this project may not do). Replaced and
+  removed photos keep their row with Status REPLACED. The photo shows on the band
+  and in the greeting. Only a picture, at most 400 KB, and only the member's own.
+- Dry run `epfDryRunMemberPhoto` (9 checks); all 2,304 pass. Tested in a browser
+  at 390 and 1366 px in all four looks with the test members. Not yet tested in
+  Apps Script, and face login is not yet tried on a real phone.
+
 ## How it came to be (from the epf-society brief; `?simple=1`, `vishwas/` and "both apps" are of that time)
 
 - 26-12-2026 (owner: a separate, simple app, "no need to type anything only to select and go", "step by step",

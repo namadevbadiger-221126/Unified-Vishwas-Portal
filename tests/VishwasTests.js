@@ -4,6 +4,7 @@
  */
 EPF_DRY_SCENARIOS_.push(
   { fn: 'epfDryRunFaceLogin', title: 'Face login: a phone’s signature opens the member’s own page; a used number, another app, another key, a copied key and a changed email open nothing', run: function (t) { epfDryScFaceLogin_(t); } },
+  { fn: 'epfDryRunMemberPhoto', title: 'Member photo: saved, read back, replaced and taken off; own photo only; a file that is not a picture is refused', run: function (t) { epfDryScMemberPhoto_(t); } },
   { fn: 'epfDryRunSimpleApp', title: 'Simple member app: home page figures, graphs and meetings; own record only, nothing changed', run: function (t) { epfDryScSimpleApp_(t); } },
 );
 
@@ -40,6 +41,48 @@ function epfDryScSimpleApp_(t) {
   const page = epfRenderSimpleApp_; let opened = 0;
   try { epfRenderSimpleApp_ = function () { opened++; return 'SIMPLE'; }; t.check('?simple=1 opens the simple app', doGet({ parameter: { simple: '1' } }) === 'SIMPLE' && opened === 1); }
   finally { epfRenderSimpleApp_ = page; }
+}
+
+/* The member's own photo (app/SimpleApp.js). The Drive folder is the dry run's own. */
+function epfDryRunMemberPhoto() { return epfDryRunOne_('epfDryRunMemberPhoto'); }
+function epfDryScMemberPhoto_(t) {
+  const A = EPF_DRY_MEMBER_A_, B = EPF_DRY_MEMBER_B_, token = 'DRYRUN-PHOTO-A', tokenB = 'DRYRUN-PHOTO-B';
+  const files = Object.create(null);
+  const pic = function (byte) { return 'data:image/jpeg;base64,' + Utilities.base64Encode([byte, 2, 3, 4]); };
+  epfDrySetup_(t, function () {
+    epfDryMember_(A, 'DRYRUN ALPHA MADEUP'); epfDryMember_(B, 'DRYRUN BETA MADEUP');
+    [[token, A], [tokenB, B]].forEach(function (x) { epfCache_().put('MEMBER_SESSION_' + x[0], x[1], 900); epfCache_().remove('MEMBER_SESSION_STOP_' + x[1]); epfPuSessionStart_(x[0]); });
+  });
+  // A made-up Drive: the folder keeps the picture, nothing leaves the test.
+  const folder = epfVishwasPhotoFolder_, drive = epfVishwasPhotoFile_;
+  epfVishwasPhotoFolder_ = function () { return { createFile: function (blob) { const id = 'FILE-' + (Object.keys(files).length + 1); files[id] = blob; return { getId: function () { return id; } }; } }; };
+  epfVishwasPhotoFile_ = function (id) { if (!files[id]) throw new Error('No such file: ' + id); return { getBlob: function () { return files[id]; } }; };
+  try {
+    const save = t.step('The member saves a photo', function () { epfCacheDirty_(); return epfVishwasPhotoSave(token, pic(1)); });
+    t.check('it is saved', save.result.success === true, JSON.stringify(save.result));
+    t.check('one row in Member Photos, PROVISIONAL and the member\'s own', (function () {
+      const rows = epfReadTable_(EPF_PHOTO_SHEET_, false).records;
+      return rows.length === 1 && epfReadCell_(rows[0], 'Member ID') === A && String(epfReadCell_(rows[0], 'Status')) === 'PROVISIONAL';
+    })());
+    const read = t.step('The member looks at it', function () { epfCacheDirty_(); return epfVishwasPhoto(token); });
+    t.check('the same picture comes back, as provisional', read.result.photo === pic(1) && read.result.status === 'PROVISIONAL', JSON.stringify(read.result).slice(0, 120));
+    const other = t.step('Another member', function () { epfCacheDirty_(); return epfVishwasPhoto(tokenB); });
+    t.check('another member gets no photo of this one', other.result.success === true && !other.result.photo, JSON.stringify(other.result));
+    const again = t.step('A new photo', function () { epfCacheDirty_(); return epfVishwasPhotoSave(token, pic(9)); });
+    const now = t.step('Read again', function () { epfCacheDirty_(); return epfVishwasPhoto(token); });
+    t.check('the new one shows, the old row is REPLACED (nothing deleted)', again.result.success && now.result.photo === pic(9) &&
+      epfReadTable_(EPF_PHOTO_SHEET_, false).records.filter(function (r) { return String(epfReadCell_(r, 'Status')) === 'REPLACED'; }).length === 1);
+    const bad = ['', 'hello', 'data:text/html;base64,AAA=', 'data:image/jpeg;base64,' + Utilities.base64Encode(new Array(EPF_PHOTO_MAX_ + 10).join('a').split('').map(function () { return 65; }))]
+      .map(function (v) { epfCacheDirty_(); return epfVishwasPhotoSave(token, v); });
+    t.check('only a real picture, not too large, is taken', bad.every(function (r) { return r.success === false; }), JSON.stringify(bad.map(function (r) { return r.message; })));
+    const none = ['', 'wrong', t.token].map(function (x) { epfCacheDirty_(); return epfVishwasPhotoSave(x, pic(2)); });
+    t.check('nothing is saved without a member sign-in', none.every(function (r) { return r.success === false; }), JSON.stringify(none.map(function (r) { return r.message; })));
+    const off = t.step('The member takes it off', function () { epfCacheDirty_(); return epfVishwasPhotoRemove(token); });
+    const gone = t.step('Read once more', function () { epfCacheDirty_(); return epfVishwasPhoto(token); });
+    t.check('it is off and no picture comes back', off.result.success && gone.result.success && !gone.result.photo, JSON.stringify(gone.result));
+    t.check('only Member Photos and the Audit Log were written', save.changes.concat(again.changes, off.changes).every(function (c) { return /Member Photos|Audit Log/.test(c.sheet); }),
+      JSON.stringify(save.changes.concat(again.changes, off.changes).map(function (c) { return c.sheet; })));
+  } finally { epfVishwasPhotoFolder_ = folder; epfVishwasPhotoFile_ = drive; }
 }
 
 // Face login of the Unified Vishwas Portal. The phone is made up here: a fixed key signs what the server gives.
