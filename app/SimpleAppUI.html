@@ -31,8 +31,8 @@ body{margin:0;height:100dvh;display:flex;flex-direction:column;background:var(--
 /* Light is dimmed a little for the eyes, as in the portal */
 [data-look=light]::after{content:"";position:fixed;inset:0;background:#E0E0E0;mix-blend-mode:multiply;pointer-events:none;z-index:99}
 /* Names and titles in the chosen script's own hand; everything that is read or counted in plain letters. */
-[data-lang=sa] body{--read:EpfLipi,NudiKn,Inter,"Segoe UI",system-ui,sans-serif;--head:EpfHand,EpfTiro,EpfLipi,NudiKn,serif;--hw:400}
-[data-lang=kn] body{--read:NudiKn,EpfLipi,Inter,"Segoe UI",system-ui,sans-serif;--head:NudiKn,EpfPen,EpfLipi,serif;--hw:700}
+[data-lang=sa] body{--read:EpfAmita,EpfLipi,NudiKn,Inter,"Segoe UI",system-ui,sans-serif;--head:EpfHand,EpfTiro,EpfLipi,NudiKn,serif;--hw:400}
+[data-lang=kn] body{--read:EpfAmita,NudiKn,EpfLipi,Inter,"Segoe UI",system-ui,sans-serif;--head:NudiKn,EpfPen,EpfLipi,serif;--hw:700}
 body{font:16px/1.5 var(--read)}
 button,input,textarea,select{font:inherit;color:inherit}
 :where(button){cursor:pointer;border:0;background:none;text-align:left;padding:0;-webkit-tap-highlight-color:transparent}
@@ -123,10 +123,19 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 .dial>svg{position:absolute;inset:0;width:100%;height:100%}
 .dial .gate{position:absolute;width:41%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;border:1px solid var(--edge);background:var(--card),var(--solid);box-shadow:var(--sh);padding:6px}.dial .gate:nth-of-type(1){left:0;top:0}.dial .gate:nth-of-type(2){right:0;top:0}.dial .gate:nth-of-type(3){left:0;bottom:0}.dial .gate:nth-of-type(4){right:0;bottom:0}
 .dial .gate svg{color:var(--on)}.dial .gate b{font-size:17px}.dial .gate div>span{font-size:11.5px;line-height:1.25}.dial .gate div>span:last-of-type{display:none}.dial .gate small{font-size:13px}.dial .gate .lp{width:42px;height:42px}
+/* the three options with the emblem ball */
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.tri{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 13px;border:1px solid var(--line);border-radius:26px;background:var(--glint),var(--card);box-shadow:var(--sh);text-align:center}
+.tri b{display:block;font-family:var(--head);font-weight:400;font-size:17px;line-height:1.25;color:var(--head2)}
+.tri span{display:block;font-size:11.5px;line-height:1.3;color:var(--dim)}.tri span.pl{font-size:11px;opacity:.8}
+.orb.ball{width:52px;height:52px;flex:none;display:grid;place-items:center}
+.orb.ball img,.orb.ball .lg{width:60%;height:60%}
+.orb.ball i{border-width:2px}.orb.ball i::after{width:6px;height:6px}
 
 /* the Society logo to press, as in the present apps */
 .lp{flex:none;width:48px;height:48px;border:2px solid #D9B262;border-radius:50%;background:#FFF var(--epf-logo) center/112% no-repeat;box-shadow:0 2px 0 #8A5F16,0 4px 9px rgba(0,0,0,.28)}.two .lp{width:40px;height:40px}
 .lp.lit{animation:lpLit .55s ease-in-out 3}@keyframes lpLit{50%{transform:scale(1.14);box-shadow:0 0 0 5px rgba(240,199,104,.75),0 0 18px 6px rgba(240,199,104,.6)}}
+#ver{margin:0;padding:6px 10px 8px;text-align:center;font-size:12px;line-height:1.35;color:var(--dim);background:var(--bg)}#ver b{font-family:EpfTiro,EpfLipi,serif;font-weight:400;font-size:14px;color:var(--acc)}
 #lpTip{position:fixed;z-index:98;left:0;top:0;max-width:min(300px,calc(100vw - 20px));padding:9px 14px;border:1.5px solid #D9B262;border-radius:12px;background:#0B1F3A;color:#FFF;text-align:center;font-size:14px;line-height:1.4;box-shadow:0 8px 22px rgba(0,0,0,.4);pointer-events:none}#lpTip i.lc{font-size:17px;color:#FFE3A1}
 .show{display:flex;align-items:center;gap:10px;min-height:48px;color:var(--dim);cursor:pointer}.show input{width:20px;height:20px;accent-color:var(--on)}.show i.lc{font-size:18px}
 #epfPayHost{--bg:inherit;--ink:inherit;--dim:inherit;--line:inherit;--on:inherit;--soft:inherit;--btn:inherit;--btni:inherit;--sans:var(--read);--card:var(--solid)}
@@ -137,6 +146,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 </head>
 <body>
 <main id="ph" aria-live="off"></main>
+<p id="ver"></p>
 <div id="lpTip" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script>
@@ -146,6 +156,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
   // Look and language are kept on this device; the page never starts in the wrong one.
   (function (h) { try { h.look = localStorage.getItem('epfVishwasLook') || SETUP.look || 'crystal'; h.lang = localStorage.getItem('epfVishwasLang') || 'kn'; } catch (e) {} })(document.documentElement.dataset);
   let currentPortal = '', isPreviewMode = false, memberSessionToken = '';
+  document.getElementById('ver').textContent = '';
   if (SETUP.logo) document.documentElement.style.setProperty('--epf-logo', 'url("' + SETUP.logo.replace(/["\\]/g, '') + '")');
 </script>
 <?!= include('StatusFlagUI'); ?>
@@ -158,6 +169,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 const $ = s => document.querySelector(s);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+document.getElementById('ver').innerHTML = '<b>आवृत्ति ' + esc(SETUP.version || '') + '</b> · Version ' + esc(SETUP.version || '') + ' · ' + esc(SETUP.versionAt || '');
 const r2 = n => Math.round((Number(n) || 0) * 100) / 100, rs = n => '₹' + r2(n).toLocaleString('en-IN'), num = n => Number(n || 0).toLocaleString('en-IN');
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const p2 = n => ('0' + n).slice(-2);
@@ -193,9 +205,9 @@ const steps = a => { const v = a.slice(-6), mx = Math.max(...v, 1); return `<svg
 // The emblem: a V for Vishwas, closed by a promise.
 const APP = { en: 'Unified Vishwas Portal', sa: 'एकीकृत विश्वास पोर्टल', kn: 'ಏಕೀಕೃತ ವಿಶ್ವಾಸ್ ಪೋರ್ಟಲ್' };
 const icon = w => `<span style="flex:none;display:grid;place-items:center;width:${w}px;height:${w}px;border-radius:${w * .28}px;background:var(--btn);color:var(--btni);border:1px solid var(--edge)"><svg aria-hidden="true" width="${w * .62}" height="${w * .62}" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l13 23L33 9" stroke-width="5"/><path d="M15 9h10" stroke-width="3" opacity=".7"/></svg></span>`;
-const AR = { profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'] };
+const AR = { dhana: ['Money Movement', 'ಧನ ಗತಿ', 'chart', 'धन गति'], profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'] };
 // The Society's own names (owner, 26-12-2026): Sanskrit, how it is said, plain English, Kannada script.
-const NM = { shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'] };
+const NM = { quick: ['शीघ्र बन्धु', 'Shighra Bandhu', 'Quick Advance', 'ಶೀಘ್ರ ಬಂಧು'], epay: ['मुद्रा अर्पण', 'Mudra Arpana', 'Easy Pay', 'ಮುದ್ರಾ ಅರ್ಪಣ'], dhana: ['धन गति', 'Dhana Gati', 'Money Movement', 'ಧನ ಗತಿ'], shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'] };
 /* ---------------- two languages at a time, names in three scripts ---------------- */
 const look = document.documentElement.dataset, WORDS = {}, ASK = {};
 (window.EPF_SIMPLE_WORDS || '').split('\n').forEach(l => { const p = l.split('|'); if (p.length === 3) { if (p[0]) WORDS[p[0]] = [p[1], p[2]]; ASK[p[1]] = ASK[p[1]] || p[2]; } });
@@ -279,7 +291,7 @@ async function work(words, promise, next, bad) {
 }
 // What screens need from the server; asked once, and again after a change.
 let turned = 0;   // until when a page is turning: an answer that comes meanwhile is drawn after it
-const LOAD = { face: () => mine('epfFaceState'), photo: () => mine('epfVishwasPhoto'), main: () => mine('epfSimpleHome', 'MAIN'), graph: () => mine('epfSimpleHome', 'GRAPH'), rest: () => mine('epfSimpleHome', 'REST'), pay: () => mine('epfGetMemberPayScreen'), tx: () => mine('epfGetMyPayTransactions'), easy: () => mine('epfEasyLoanOpen'), news: () => mine('epfRunPortalAction', 'MEMBER', 'announcements') };
+const LOAD = { mv: () => mine('epfGetMyMoneyMove'), face: () => mine('epfFaceState'), photo: () => mine('epfVishwasPhoto'), main: () => mine('epfSimpleHome', 'MAIN'), graph: () => mine('epfSimpleHome', 'GRAPH'), rest: () => mine('epfSimpleHome', 'REST'), pay: () => mine('epfGetMemberPayScreen'), tx: () => mine('epfGetMyPayTransactions'), easy: () => mine('epfEasyLoanOpen'), news: () => mine('epfRunPortalAction', 'MEMBER', 'announcements') };
 function load(k) {
   if (C[k]) return;
   const box = C[k] = { s: 'wait' }, me = memberSessionToken;
@@ -576,12 +588,15 @@ const waits = () => {
   return out;
 };
 
-const N = { face: ['face'], photo: ['photo'], 'pr-photo': ['photo'], profile: ['rest'], 'pr-see1': ['rest'], 'pr-see2': ['rest'], 'pr-see3': ['rest'], 'pr-see4': ['rest'], 'pr-ch': ['rest'], 'pr-nom': ['rest'], 'pr-nwhy': ['rest'], 'nm-rel': ['rest'], 'pr-mar': ['rest'], 'pr-lvl': ['rest'],
+const N = { mv: ['mv'], 'mv-one': ['mv'], face: ['face'], photo: ['photo'], 'pr-photo': ['photo'], profile: ['rest'], 'pr-see1': ['rest'], 'pr-see2': ['rest'], 'pr-see3': ['rest'], 'pr-see4': ['rest'], 'pr-ch': ['rest'], 'pr-nom': ['rest'], 'pr-nwhy': ['rest'], 'nm-rel': ['rest'], 'pr-mar': ['rest'], 'pr-lvl': ['rest'],
   shares: ['main'], 'sh-see': ['main', 'graph'], 'sh-last': ['tx'], 'sh-buy': ['pay'], loan: ['main'], 'ln-which': ['main'], 'loan-see': ['main'], 'ln-end': ['main', 'pay'], 'ln-int': ['main', 'pay'], 'ln-last': ['main', 'tx'], 'ln-type': ['main', 'easy'], 'ln-track': ['main'],
   meet: ['rest'], 'mt-next': ['rest'], 'mt-ag': ['rest'], 'mt-vote': ['rest'], 'mt-min': ['rest'], 'mt-news': ['rest', 'news'], pay: ['main', 'pay'], 'pay-loan': ['main', 'pay'], 'pay-bank': ['pay'], 'pay-for': ['main', 'pay'], 'pay-rest': ['main', 'pay'], 'help-seen': ['rest'], 'help-mine': ['rest'] };
 // Shown at once, drawn again when these arrive.
 const Q = { home: ['main', 'graph', 'rest', 'photo'], profile: ['photo'], 'ln-last': ['graph'], loan: ['easy'], 'ln-track': ['easy'] };
 
+const MVK = [['share', 'Shares'], ['fee', 'Share fee'], ['emi', 'Regular EMI'], ['part', 'Part payment'], ['int', 'Interest'], ['proc', 'Processing fee'], ['mem', 'Membership fee'], ['other', 'Other']];
+const MVC = { share: '#338ced', fee: '#e76624', emi: '#00a888', part: '#d28e05', int: '#e24d8b', proc: '#0aac23', mem: '#9887ef', other: '#8A8F98' };
+const day2 = t => String(t || '').split('-').reverse().join('-') && String(t || '');
 const CELLS = Array.from({ length: 40 }, (_, i) => i + 1), LEVELS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '13A', '14', '15', '16', '17', '18'];
 const sendLine = 'It is used at once. The Society gives the final acceptance.';
 const textIn = (label, min, save, more) => Object.assign({ type: 'text', label, save, ok: v => v.trim().length < min ? 'Please write at least ' + min + ' letters.' : '' }, more);
@@ -661,9 +676,9 @@ shares: () => ({ a: 'shares', q: 'What do you want to do?', kn: 'ಏನು ಮ�
 'sh-num': () => ({ a: 'shares', n: [1, 4], q: 'How many shares?', kn: 'ಎಷ್ಟು ಷೇರು?', in: { type: 'num', len: 4, min: 1, save: v => { const n = Number(v), k = Math.max(5, Math.round(n / 5) * 5); if (n % 5 || n < 5) return W(num(n) + ' is not a group of five', 'Shares are sold as 5, 10, 15, 20 and so on.', ['The nearest number is ' + k + ' shares, ' + rs(k * 105)], ['Take ' + k + ' shares', () => P(k + ' shares', k * 105, { purpose: 'SHARES' }, 'shares')], ['Choose again', 'x'])(); P(n + ' shares', n * 105, { purpose: 'SHARES' }, 'shares'); } }, g: ['Continue'] }),
 
 /* loans */
-loan: () => ({ a: 'loan', q: 'What do you want to do?', kn: 'ಏನು ಮಾಡಬೇಕು?', o: [ON('left', loans().length ? 'What is left and the interest' : 'You have none now', oneLoan('loan-see'), 'chart'), O('Pay my loan', 'EMI, more, or close it', oneLoan('pay-loan'), 'card'), O('Take a new loan', got('easy') && got('easy').d.kind ? 'You have started one' : 'We tell you what you can get', 'ln-type', 'plus'), O('Where is my application?', '', 'ln-track', 'find')], h: 'If you already have a loan, new money can be added to it: choose <b>Take a new loan</b> and the app works out how much.' }),
+loan: () => ({ a: 'loan', q: 'What do you want to do?', kn: 'ಏನು ಮಾಡಬೇಕು?', o: [ON('left', loans().length ? 'What is left and the interest' : 'You have none now', oneLoan('loan-see'), 'chart'), O('Pay my loan', 'EMI, more, or close it', oneLoan('pay-loan'), 'card'), ON('quick', got('easy') && got('easy').d.kind ? 'You have started one' : 'Take a new loan; we tell you what you can get', 'ln-type', 'plus'), O('Where is my application?', '', 'ln-track', 'find')], h: 'If you already have a loan, new money can be added to it: choose <b>Take a new loan</b> and the app works out how much.' }),
 'ln-which': () => ({ a: 'loan', q: 'Which loan?', kn: 'ಯಾವ ಸಾಲ?', o: loans().map(l => O(nameOf(l), rs(l.principal) + ' left', () => { d.ln = l.ref; push(d.then || 'loan-see'); })) }),
-'loan-see': () => { const l = loan(); if (!l) return { a: 'loan', q: 'You have no loan now', kn: 'ಸಾಲ ಇಲ್ಲ', o: [O('Take a new loan', '', 'ln-type', 'plus')] }; const p = pct(l), n = l.nextDue; return { a: 'loan', hero: `<div style="margin-top:12px">${named('left')}</div><div class="duo">${p == null ? '' : tank(p, 128, 1)}<div><span class="sub">${esc(nameOf(l))}, still to repay</span><p class="fig" style="font-size:36px">${rs(l.principal)}</p><span class="sub">and ${rs(l.interest)} interest up to today</span></div></div>`,
+'loan-see': () => { const l = loan(); if (!l) return { a: 'loan', q: 'You have no loan now', kn: 'ಸಾಲ ಇಲ್ಲ', o: [ON('quick', 'Take a new loan', 'ln-type', 'plus')] }; const p = pct(l), n = l.nextDue; return { a: 'loan', hero: `<div style="margin-top:12px">${named('left')}</div><div class="duo">${p == null ? '' : tank(p, 128, 1)}<div><span class="sub">${esc(nameOf(l))}, still to repay</span><p class="fig" style="font-size:36px">${rs(l.principal)}</p><span class="sub">and ${rs(l.interest)} interest up to today</span></div></div>`,
   b: rows([l.overdueAmount > .5 && ['Overdue', rs(l.overdueAmount)], n && ['Next EMI', rs(n.amount) + (n.date ? ' on ' + day(n.date) : '')], l.repayBy && ['Repay by', day(l.repayBy.by)], l.lastPaid && ['Last paid', rs(l.lastPaid.amount) + ' on ' + day(l.lastPaid.date)], l.penalty > .5 && ['Late charge', rs(l.penalty) + ', not asked now'], l.provisional && l.provisional.amount && ['Being checked', rs(l.provisional.amount)]]) + (l.repayBy ? `<p class="tip">${esc(l.repayBy.text)}</p>` : ''),
   o: [!l.festival && !l.bulk && l.emi > l.principal * .08 / 12 && l.principal > 0 && O('When is it finished?', 'See it on a graph', 'ln-end', 'end'), !l.festival && ON('interest', 'How it is worked out', 'ln-int', 'chart'), ON('move', 'The graph and the last payments', 'ln-last', 'clock')].filter(Boolean), g: ['Pay now', 'pay-loan'] }; },
 'ln-end': () => { const l = loan(), pl = payLoan(), rate = pl.interestParts && pl.interestParts.rate || 8, up = f => Math.ceil(l.emi * f / 500) * 500, list = [l.emi, up(1.25), up(1.6)].filter((v, i, a) => a.indexOf(v) === i), e = list.includes(d.pace) ? d.pace : l.emi, k = run(l.principal, rate, e), b = run(l.principal, rate, l.emi);
@@ -720,7 +735,7 @@ loan: () => ({ a: 'loan', q: 'What do you want to do?', kn: 'ಏನು ಮಾಡ
 'ln-code': () => ({ a: 'loan', n: ln('sign'), q: 'Sign with the code', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'The six numbers from your email are your signature: you agree to repay the loan as shown.', in: { type: 'num', len: 6, save: v => work('Sending your application…', mine('epfEasyLoanSubmit', v), r => { d.res = r.message; fresh('easy', 'main', 'rest'); d.seen = d.slip = ''; st = ['home', 'loan', 'ln-ok']; }) }, g: ['Send my application'], alt: ['Send a new code', () => { st.pop(); work('Sending the code…', mine('epfEasyLoanCode'), () => push('ln-code')); }] }),
 'ln-ok': () => ({ a: 'loan', b: done('Your application is sent', 'The Society checks it now. You follow it under “Where is my application?”.', 'PROVISIONAL'), g: ['Show me where it is', 'ln-track'], alt: ['Go home', 'home'], end: 1 }),
 'ln-track': () => { const a = hub().applications || [], e = got('easy'), back = e ? e.applications.filter(x => x.refund.open || x.refund.waiting || x.refund.status) : [], mineAct = a.some(x => x.needsAction); return { a: 'loan', q: a.length ? 'Where it is now' : 'No application is with the Society', kn: 'ಅರ್ಜಿ ಎಲ್ಲಿದೆ?', b: a.map(x => `<div class="card"><h3>${esc(x.loanType)}, ${rs(x.amount)}</h3>${flag(x.flag, 1)}${track([['You sent it', x.applicationId, 1], [x.status, x.next]])}</div>`).join('') + back.map(x => `<div class="card"><h3>Fee of ${esc(x.id)}</h3><p>${esc(x.refund.open ? rs(x.refund.amount) + ' comes back to you' : x.refund.waiting ? 'You can choose once the Society has found the fee in the bank.' : x.refund.note)}</p></div>`).join(''), x: a.length && !mineAct ? 'Nothing for you to do now.' : '',
-  o: back.filter(x => x.refund.open).map(x => O('Choose where the fee goes', rs(x.refund.amount), () => { d.ref = x; push('ln-refund'); }, 'cash')).concat(a.filter(x => x.feeDue).map(x => O('Pay the processing fee', rs(x.feeDue), () => P('Loan processing fee', x.feeDue, { purpose: 'FEE', applicationId: x.applicationId }, 'loan'), 'card')), mineAct ? O('Do the next step', 'It opens in the present app', inPortal('This step is in the present app', 'Signing the loan papers and sending documents are longer forms. They stay in the present app, under Track Loan Application.'), 'doc') : [], !a.length ? O('Take a new loan', '', 'ln-type', 'plus') : []), g: ['Go home', 'home'] }; },
+  o: back.filter(x => x.refund.open).map(x => O('Choose where the fee goes', rs(x.refund.amount), () => { d.ref = x; push('ln-refund'); }, 'cash')).concat(a.filter(x => x.feeDue).map(x => O('Pay the processing fee', rs(x.feeDue), () => P('Loan processing fee', x.feeDue, { purpose: 'FEE', applicationId: x.applicationId }, 'loan'), 'card')), mineAct ? O('Do the next step', 'It opens in the present app', inPortal('This step is in the present app', 'Signing the loan papers and sending documents are longer forms. They stay in the present app, under Track Loan Application.'), 'doc') : [], !a.length ? ON('quick', 'Take a new loan', 'ln-type', 'plus') : []), g: ['Go home', 'home'] }; },
 'ln-refund': () => { const r = d.ref.refund, send = w => work('Recording your choice…', mine('epfEasyLoanRefund', d.ref.id, w), x => { d.res = x.message; fresh('easy', 'main', 'pay', 'tx'); st = ['home', 'loan', 'ln-rok']; }), sure = (t, w) => W(t + '?', 'This choice cannot be changed afterwards.', ['The amount is ' + rs(r.amount)], ['Yes, do that', () => send(w)], ['Choose again', 'x']); return { a: 'loan', q: 'Where should ' + rs(r.amount) + ' go?', kn: 'ಹಣ ಎಲ್ಲಿಗೆ?', x: 'You paid it as the fee of an application that is closed.', o: [r.shares && O('To my shares', r.shares.text || '', sure('Put it to my shares', 'SHARES')), r.loan && O('To my running loan', 'It becomes smaller', sure('Put it to my loan', 'LOAN')), O('Back to my bank', 'The Society pays it to you', sure('Pay it to my bank', 'BANK'))].filter(Boolean) }; },
 'ln-rok': () => ({ a: 'loan', b: done('Recorded', d.res || ''), g: ['Go home', 'home'], end: 1 }),
 
@@ -763,6 +778,16 @@ pay: () => { const o = opts(), s = o.shares; return { a: 'pay', n: [1, 4], q: 'W
 /* help */
 help: () => ({ a: 'help', q: 'What is the matter?', kn: 'ಏನು ಸಹಾಯ ಬೇಕು?', o: [O('I paid, but do not see it', '', 'help-seen', 'rec'), O('I do not know where to go', '', 'help-find', 'find'), O('Tell the Society something', 'You choose, little to write', 'help-what', 'chat'), O('My messages', 'And the answers', 'help-mine', 'doc'), O('Something this app does not have', '', inPortal('The present app has everything', 'This app has only what members need most. Longer forms and older history stay in the present app.'), 'end')] }),
 'help-seen': () => { const r = got('rest').payments.rows || []; return { a: 'help', q: 'Your latest payments', kn: 'ಇತ್ತೀಚಿನ ಪಾವತಿಗಳು', x: 'A payment shows a red light first. It turns yellow and then green when the Society has checked it.', b: r.length ? rows(r.slice(0, 5).map(x => [day(x.date) + ', ' + rs(x.amount), payState(x)])) + (r[0].flag ? '<p class="x">The newest one:</p>' + flag(r[0].flag, 1) : '') : '<p class="tip">You have sent no payment through the app yet.</p>', o: r.filter(x => x.status === 'CORRECTION_REQUESTED').map(x => O('Correct the payment of ' + rs(x.amount), day(x.date), fixPay(x.pi), 'edit')).concat(O('It is not here: send the receipt', '', () => { d.p = { what: 'Your payment', amt: 0, primary: null, area: 'pay' }; push('pay-rec'); }, 'rec'), O('Tell the Society', '', () => { d.subj = 'Payment or receipt'; push('help-say'); }, 'chat')) }; },
+mv: () => { const me = (got('mv').members || [])[0] || { rows: [] }, list = me.rows.slice(0, 40), T = {};
+  list.forEach(x => Object.keys(x.a).forEach(k => { T[k] = (T[k] || 0) + x.a[k]; }));
+  const bars = MVK.filter(k => T[k[0]] > 0.5), sum = bars.reduce((n, k) => n + T[k[0]], 0);
+  return { a: 'dhana', nm: 'dhana', q: 'Where your money went', kn: 'ಹಣ ಎಲ್ಲಿಗೆ ಹೋಯಿತು', x: list.length ? 'Every payment of yours from 01-04-2026, in its parts.' : 'No payment of yours is on record yet.',
+    b: (bars.length ? `<div class="card"><div class="stk">${bars.map(k => `<i style="flex:${T[k[0]]};background:${MVC[k[0]]}"></i>`).join('')}</div><div class="leg">${bars.map(k => `<span style="--k:${MVC[k[0]]}">${esc(k[1])} ${rs(T[k[0]])}</span>`).join('')}</div><p class="x" style="margin:10px 0 0">${rs(sum)} in all</p></div>` : '') +
+      (me.dues && me.dues.shareFee > 0.5 ? `<p class="tip">Share fee not paid: ${rs(me.dues.shareFee)}. You can pay it under ${esc(NM.epay[2])}.</p>` : ''),
+    o: list.map(x => ({ t: day2(x.date) + ' · ' + rs(x.total), h: MVK.filter(k => x.a[k[0]] > 0.5).map(k => k[1] + ' ' + rs(x.a[k[0]])).join(' · ') || 'Not divided', go: () => { d.mv = x; push('mv-one'); }, i: 'card' })),
+    top: 8 }; },
+'mv-one': () => { const x = d.mv, k = MVK.filter(k => x.a[k[0]] > 0.5); return { a: 'dhana', q: day2(x.date), kn: 'ಪಾವತಿ', x: rs(x.total) + (x.waiting ? ' · being checked by the office' : ''),
+  b: rows(k.map(k2 => [k2[1], rs(x.a[k2[0]])])) + (x.notes && x.notes.length ? `<p class="tip">${esc(x.notes.join(' '))}</p>` : ''), g: ['Go back', '<'] }; },
 'help-find': () => ({ a: 'help', q: 'What are you looking for?', kn: 'ಏನು ಹುಡುಕುತ್ತಿದ್ದೀರಿ?', o: [O('How much loan can I get?', '', 'ln-type'), O('How much do I owe?', '', () => { if (got('main')) oneLoan('loan-see')(); else push('loan-see'); }), O('How many shares do I have?', '', 'sh-see'), O('Change my nominee', '', 'pr-nom'), O('When is the meeting?', '', 'mt-next'), O('Pay the Society', '', 'pay')] }),
 'help-what': () => ({ a: 'help', n: [1, 3], q: 'What is it about?', kn: 'ಯಾವ ವಿಷಯ?', o: ['Payment or receipt', 'Loan', 'Shares', 'Nominee or my details', 'Fixed deposit', 'Complaint', 'Other'].map(t => O(t, '', () => { d.subj = t; push('help-say'); })) }),
 'help-say': () => ({ a: 'help', n: [2, 3], q: 'What should we tell them?', kn: 'ಏನು ತಿಳಿಸಬೇಕು?', x: d.subj, o: ({ 'Payment or receipt': ['I paid, but the payment is not shown.', 'The amount of a payment is not correct.', 'I need a receipt for my payment.'], Loan: ['I cannot pay the EMI this month. Please advise me.', 'My loan balance is not correct.', 'I have a question about taking a loan.'], Shares: ['The number of my shares is not correct.', 'A share payment is missing.', 'How much dividend do I get for my shares?'], 'Nominee or my details': ['My name is not written correctly.', 'My date of birth or Employee ID is not correct.', 'I want help with my nominee.'], 'Fixed deposit': ['I want to open a fixed deposit.', 'Please tell me about my fixed deposit.'] }[d.subj] || []).concat('Please call me on my mobile number.').map(t => O(t, '', () => { d.msg = [d.subj, t]; push('help-chk'); })).concat(O('I want to write it myself', '', 'help-write', 'edit')) }),
@@ -787,6 +812,9 @@ function go(t) {
 }
 // The Society logo with rings going round it on every side.
 const orb = () => `<div class="orb" aria-hidden="true">${SETUP.logo ? `<img src="${esc(SETUP.logo)}" alt="" onerror="this.hidden=true">` : icon(74)}<i></i><i></i><i></i></div>`;
+// The three new options wear the loading ball itself, with the Society emblem in it.
+const ball = () => `<span class="orb ball" aria-hidden="true">${SETUP.logo ? `<img src="${esc(SETUP.logo)}" alt="" onerror="this.hidden=true">` : icon(30)}<i></i><i></i><i></i></span>`;
+const three3 = k => `<b>${scr(k, isSa())}</b><span>${esc(NM[k][1])}</span><span class="pl">${esc(NM[k][2])}</span>`;
 const waitBox = t => `<div class="wait" role="status">${orb()}<p>${esc(t)}</p></div>`;
 const badBox = (k, m) => `<p class="tip">${esc(m || 'The Society server did not answer.')}</p>` + bt('go', 'Try again', () => { fresh(...k); draw(); });
 
@@ -806,7 +834,8 @@ function homePage() {
   const pay = bt('pay', chip('card') + `<div><b>${area('pay').first}</b><span>${esc(AR.pay[0])}</span><span>${esc(due)}</span></div>${press1()}`, () => go('pay'));
   const note = (bad ? badBox(['main', 'graph', 'rest'], C.main.v) + '<div style="height:14px"></div>' : '') +
     (w.length ? bt('pay need', chip('bell') + `<div><b>${both(w[0][0])}</b><span>${esc(w[0][1])}${w.length > 1 ? '. ' + (w.length - 1) + ' more after this' : ''}</span></div>${press1()}`, () => go(w[0][2])) : offer ? bt('pay need', chip('face') + `<div><b>${both('Turn on face login')}</b><span>Then one look opens the app</span></div>${press1()}`, () => { keep('epfVishwasFaceLater', '1'); go('face'); }) : '');
-  const mid = (face ? `<div class="meRow">${face}${hi}</div>` : hi) + note + `<div class="dial">${orb()}${k4.map(gate).join('')}</div>` + pay;
+  const three3Row = `<div class="trio">${[['quick', 'ln-type'], ['epay', 'pay'], ['dhana', 'mv']].map(x => bt('tri', ball() + `<div>${three3(x[0])}</div>`, () => go(x[1]))).join('')}</div>`;
+  const mid = (face ? `<div class="meRow">${face}${hi}</div>` : hi) + note + `<div class="dial">${orb()}${k4.map(gate).join('')}</div>` + pay + three3Row;
   return `<div class="band"><div class="who">${face || icon(48)}<div>${mark3()}${nameLine() ? `<span class="me">${nameLine()}</span>` : ''}</div></div></div><div class="scr">${mid}</div><div class="bar">${tab('Help', () => go('help'))}${tab('Settings', () => go('set'))}${tab('Log out', () => { leave(); draw(); })}</div>`;
 }
 
@@ -844,7 +873,7 @@ const title = (cls, q, kn) => { const l = kn ? ask(kn) : ''; return `<h1 tabinde
 let shownDepth = 0, more = false, sheetWas = false;
 function draw() {
   const ph = $('#ph'), id = st[st.length - 1], was = ph.querySelector('.view:not(.out)'), old = was && was.querySelector('.scr'), top = old && shown === id ? old.scrollTop : 0, moved = shown !== id, back = st.length < shownDepth; acts = []; shown = id; shownDepth = st.length;
-  if (moved) { clear(); more = false; }   // nothing typed on one page may appear on the next
+  if (moved) { clear(); more = false; clearTimeout(onIts); }   // nothing typed on one page may appear on the next
   if (memberSessionToken) (Q[id] || []).concat(N[id] || []).forEach(load);
   let s = null, html = '';
   if (id === 'home') html = homePage();
@@ -878,11 +907,19 @@ function draw() {
   const back2 = sheetWas && !over && ph.querySelector('.view:not(.out) [data-txt]'); sheetWas = !!sheet;
   const f = over ? ph.querySelector('.sheet h2,.veil .wait') : back2 ? back2 : moved ? ph.querySelector('.view:not(.out) [data-txt]') || ph.querySelector('.view:not(.out) :is(h1,.scr h2)') : null; if (f) f.focus({ preventScroll: true });
 }
+// A number of a known length (mobile number, code) goes on to the next step by itself,
+// as the present apps do. Only where nothing more can be typed, and never twice.
+let onIts = 0;
+function goesOn(i, k) {
+  clearTimeout(onIts);
+  if (!i || i.type !== 'num' || i.min || i.money || !i.len || k.length !== i.len) return;
+  onIts = setTimeout(() => { if (!busy && !sheet && (d.k || '').length === i.len) enterIt(i); }, 260);
+}
 function wireInput(ph, i) {
-  const n = ph.querySelector('[data-num]'); if (n) { const show = () => { const k = d.k || ''; n.textContent = !k ? '\u00a0' : i.money ? rs(k) : i.len === 10 ? phone(k) : k; }; show(); const press = x => { if (d.old && /^\d$/.test(x)) d.k = ''; d.old = false; /* a remembered number gives way to a new one */ d.k = x === 'Clear' ? '' : x === '⌫' ? (d.k || '').slice(0, -1) : (d.k || '').length < i.len ? (i.min && !d.k && x === '0' ? '' : (d.k || '') + x) : d.k; show(); }; pasteNum = v => { v = v.replace(/\D/g, ''); if (i.len === 10) v = v.slice(-10); if (v && v.length <= i.len) { d.old = false; d.k = v; show(); } }; ph.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => press(b.dataset.key); }); numKeys = x => x === 'Enter' ? enterIt(i) : press(x); } else numKeys = pasteNum = null;
+  const n = ph.querySelector('[data-num]'); if (n) { const show = () => { const k = d.k || ''; n.textContent = !k ? '\u00a0' : i.money ? rs(k) : i.len === 10 ? phone(k) : k; }; show(); const press = x => { if (d.old && /^\d$/.test(x)) d.k = ''; d.old = false; /* a remembered number gives way to a new one */ d.k = x === 'Clear' ? '' : x === '⌫' ? (d.k || '').slice(0, -1) : (d.k || '').length < i.len ? (i.min && !d.k && x === '0' ? '' : (d.k || '') + x) : d.k; show(); goesOn(i, d.k || ''); }; pasteNum = v => { v = v.replace(/\D/g, ''); if (i.len === 10) v = v.slice(-10); if (v && v.length <= i.len) { d.old = false; d.k = v; show(); goesOn(i, v); } }; ph.querySelectorAll('[data-key]').forEach(b => { b.onclick = () => press(b.dataset.key); }); numKeys = x => x === 'Enter' ? enterIt(i) : press(x); } else numKeys = pasteNum = null;
   const t = ph.querySelector('[data-txt]'); if (t) { t.oninput = () => { d.t = t.value; }; if (!i.rows) t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); enterIt(i); } }; }
   const eye = ph.querySelector('[data-show]'); if (eye && t) eye.onchange = () => { t.type = eye.checked ? 'text' : 'password'; };
-  ph.querySelectorAll('[data-dt]').forEach(x => { x.onchange = () => { d.dt[x.dataset.dt] = Number(x.value) || ''; }; });
+  ph.querySelectorAll('[data-dt]').forEach(x => { x.onchange = () => { d.dt[x.dataset.dt] = Number(x.value) || ''; const v = d.dt; if (v.m && v.y && (i.month || v.d)) { clearTimeout(onIts); onIts = setTimeout(() => { if (!busy && !sheet) enterIt(i); }, 260); } }; });
   const f = ph.querySelector('[data-file]'); if (f) f.onchange = () => { if (f.files[0]) { const file = f.files[0]; go(() => i.save(file)); } };
 }
 // A computer keyboard may press the number pad too.

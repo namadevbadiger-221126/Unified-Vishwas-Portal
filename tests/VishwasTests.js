@@ -38,6 +38,17 @@ function epfDryScSimpleApp_(t) {
   const no = ['', 'wrong', t.token].map(function (x) { epfCacheDirty_(); return epfSimpleHome(x, 'MAIN'); });
   t.check('nothing without a member sign-in', no.every(function (r) { return r.success === false && !r.hub; }), JSON.stringify(no));
   t.check('looking changes nothing (only a missing PLAN number is filled in, as My Loan Account does)', steps.concat(other, otherGraph).every(function (s) { return !s.changes.some(function (c) { return c.added.length || c.removed || c.changed.some(function (x) { return x.field !== 'PLAN Number'; }); }); }), JSON.stringify(steps.map(function (s) { return s.changes; })).slice(0, 500));
+  // The three named options of the home page: Quick Advance (the loan), Easy Pay (paying) and Money Movement.
+  const mv = t.step('Money Movement of the member', function () { epfCacheDirty_(); return epfGetMyMoneyMove(token); });
+  t.check('Money Movement opens for the member, with no date inside', mv.result && mv.result.success !== false && !epfDryDatesIn_(mv.result, '').length, JSON.stringify(mv.result).slice(0, 300));
+  const mvNo = ['', 'wrong'].map(function (x) { epfCacheDirty_(); return epfGetMyMoneyMove(x); });
+  t.check('Money Movement needs a member sign-in', mvNo.every(function (r) { return r.success === false; }), JSON.stringify(mvNo).slice(0, 200));
+  t.check('Money Movement changes nothing', !mv.changes.length, JSON.stringify(mv.changes).slice(0, 200));
+  const ez = t.step('Quick Advance opens', function () { epfCacheDirty_(); return epfEasyLoanOpen(token); });
+  t.check('Quick Advance opens for the member, with no date inside', ez.result && ez.result.success !== false && !epfDryDatesIn_(ez.result, '').length, JSON.stringify(ez.result).slice(0, 300));
+  const pay = t.step('Easy Pay opens', function () { epfCacheDirty_(); return epfGetMemberPayScreen(token); });
+  t.check('Easy Pay opens for the member, with no date inside', pay.result && pay.result.success !== false && !epfDryDatesIn_(pay.result, '').length, JSON.stringify(pay.result).slice(0, 300));
+  t.check('the version the member sees is a plain number', typeof EPF_VISHWAS_VERSION_ === 'string' && /^\d+\.\d+/.test(EPF_VISHWAS_VERSION_) && typeof EPF_VISHWAS_VERSION_AT_ === 'string', EPF_VISHWAS_VERSION_ + ' ' + EPF_VISHWAS_VERSION_AT_);
   const page = epfRenderSimpleApp_; let opened = 0;
   try { epfRenderSimpleApp_ = function () { opened++; return 'SIMPLE'; }; t.check('?simple=1 opens the simple app', doGet({ parameter: { simple: '1' } }) === 'SIMPLE' && opened === 1); }
   finally { epfRenderSimpleApp_ = page; }

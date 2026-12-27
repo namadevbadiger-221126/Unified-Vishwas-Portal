@@ -9,6 +9,11 @@
 // The portal with the office work and the long forms; "Open the present app" leads there, and so do the office's alerts.
 const EPF_VISHWAS_PORTAL_ = 'https://script.google.com/macros/s/AKfycbxy7fZAskM0aEsoZaHgDebpsnuQpCDqtBoUcctnnJfEwbK7271zi7X4ULlj2i9CuUa46g/exec';
 
+// What the member sees at the bottom of the page: आवृत्ति (the reading) and the number.
+// Raise it with every change that is sent to Apps Script.
+const EPF_VISHWAS_VERSION_ = '1.1';
+const EPF_VISHWAS_VERSION_AT_ = '27-12-2026';
+
 function doGet(e) {
   // The private links in emails (payment, consent, fee, member details) have pages of their own. Everything else is the app.
   const p = e && e.parameter || {};

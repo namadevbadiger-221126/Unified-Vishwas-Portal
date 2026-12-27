@@ -88,6 +88,30 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   at 390 and 1366 px in all four looks with the test members. Not yet tested in
   Apps Script, and face login is not yet tried on a real phone.
 
+## Version 1.1 (27-12-2026, the owner's second round)
+
+- **Three named options on the home page**, in one row under the circle, each with the loading ball
+  (the Society emblem in its rings, standing still) as its avatar: **ಶೀಘ್ರ ಬಂಧು Shighra Bandhu ·
+  Quick Advance** (the loan), **ಮುದ್ರಾ ಅರ್ಪಣ Mudra Arpana · Easy Pay** (paying), **ಧನ ಗತಿ Dhana Gati ·
+  Money Movement** (`epfGetMyMoneyMove`, read only). The owner approved the preview. Kannada first,
+  the name, then the plain English. `NM.quick / epay / dhana` in `SimpleAppUI.html`; a new named
+  option needs its line there and nothing else.
+- **Applying for a loan goes only through Quick Advance** (owner: "no need of old loan application
+  format"): every "Take a new loan" in this app is the named option and opens `ln-type`, the Smart
+  Loan steps. The long forms after a sanction stay in the present app, as before.
+- **English letters = Amita** (the face the owner chose for the two present apps), inside the app in
+  `SimpleFontsUI.html`, Latin range only, so Kannada stays Nudi and Devanagari stays Tiro / Lipi.
+  **Every English word in this app uses it**; do not set another English family.
+- **Version line** at the bottom of every page: `आवृत्ति 1.1 · Version 1.1 · 27-12-2026`, from
+  `EPF_VISHWAS_VERSION_` and `EPF_VISHWAS_VERSION_AT_` in `app/Vishwas.js`. **Raise the version with
+  every change that is sent to Apps Script.**
+- **The page moves on by itself** once an entry can hold nothing more: a mobile number of ten
+  numbers, a six-figure code, a date with day, month and year (`goesOn` in `SimpleAppUI.html`,
+  260 ms). Continue stays for anything typed, such as a password or a reason.
+- Dry run: `epfDryRunSimpleApp` now also opens Quick Advance, Easy Pay and Money Movement and checks
+  the version (15 checks); all 2,310 pass. Tested in a browser in all four looks at 390 and 1366 px
+  with the test members. Not yet tested in Apps Script.
+
 ## How it came to be (from the epf-society brief; `?simple=1`, `vishwas/` and "both apps" are of that time)
 
 - 26-12-2026 (owner: a separate, simple app, "no need to type anything only to select and go", "step by step",
