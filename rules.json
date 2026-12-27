@@ -1,0 +1,43 @@
+{
+  "_about": "Which files of the epf-society repository are the rules of this app (every .js file of 'from' except 'leaveOut', and 'pages'), the few words changed in them ('change'), and the files that are this app's own ('own'). Used by tools/take-rules.js. Do not edit the taken files here: change them in epf-society and take them again.",
+  "from": "SOCIETY-APP",
+  "leaveOut": [
+    "DryRunTests.js"
+  ],
+  "pages": [
+    "appsscript.json",
+    "MemberPayUI.html",
+    "ReceiptCopyUI.html",
+    "StatusFlagUI.html",
+    "MembersIntake.html",
+    "LoanFeePage.html",
+    "PaymentLinkPage.html",
+    "RecoverySignPage.html",
+    "EasyLoanConsentPage.html"
+  ],
+  "change": [
+    {
+      "file": "Main.js",
+      "find": "function doGet(e) {",
+      "put": "function epfPortalDoGet_(e) {"
+    },
+    {
+      "file": "PaymentNumbers.js",
+      "find": "APP_CONFIG.APP_INSTALL_PAGE_URL ? 'A' : 'P'",
+      "put": "epfVishwasSociety_() ? 'W' : 'V'"
+    },
+    {
+      "file": "PortalIntegration.js",
+      "find": "const portalUrl = ScriptApp.getService().getUrl() || '';\n    const when = ",
+      "put": "const portalUrl = EPF_VISHWAS_PORTAL_;\n    const when = "
+    }
+  ],
+  "own": [
+    "Vishwas.js",
+    "SimpleApp.js",
+    "FaceLogin.js",
+    "SimpleAppUI.html",
+    "SimpleFontsUI.html",
+    "SimpleWordsUI.html"
+  ]
+}

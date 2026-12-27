@@ -1,0 +1,93 @@
+# Unified Vishwas Portal: makes its own Apps Script project the first time, and updates it every time after that.
+# The two present apps are not touched. Run in Windows PowerShell with one line:
+#   irm https://raw.githubusercontent.com/namadevbadiger-221126/unified-vishwas-portal/main/update.ps1 | iex
+# For the project of the accounts@ account, put this in front:   $env:VISHWAS = 'accounts';
+#
+# The project link (Script ID) and the link of the app stay in your home folder and never go to GitHub.
+
+$ErrorActionPreference = 'Stop'
+$accounts = ($env:VISHWAS -eq 'accounts')
+$env:VISHWAS = $null
+$name = if ($accounts) { 'vishwas-accounts' } else { 'vishwas' }
+$linkFile = Join-Path $HOME ($name + '.clasp.json')
+$deployFile = Join-Path $HOME ($name + '.deployment.txt')
+$folder = Join-Path $HOME 'unified-vishwas-portal-main'
+$app = Join-Path $folder 'app'
+
+Write-Host ''
+Write-Host 'Step 1 of 4: downloading the latest code from GitHub' -ForegroundColor Cyan
+Set-Location $HOME   # leave the old folder so it can be replaced
+$zip = Join-Path $HOME 'vishwas.zip'
+Invoke-WebRequest 'https://github.com/namadevbadiger-221126/unified-vishwas-portal/archive/refs/heads/main.zip' -OutFile $zip -UseBasicParsing
+if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
+Expand-Archive $zip -DestinationPath $HOME -Force
+Remove-Item -Force $zip
+if (-not (Test-Path (Join-Path $app 'Vishwas.js'))) { throw 'The download is not complete, so nothing was sent. Run the line again.' }
+
+Write-Host 'Step 2 of 4: finding the Apps Script project' -ForegroundColor Cyan
+if (-not (Test-Path $linkFile)) {
+  if ($accounts) {
+    Write-Host '  First time: signed in as accounts@, open script.new, name the project Unified Vishwas Portal,'
+    Write-Host '  and share it with your personal Gmail as Editor. Then copy its Script ID (Project Settings > IDs).'
+    $id = (Read-Host '  Paste the Script ID').Trim()
+  } else {
+    Write-Host '  First time: making a new project named Unified Vishwas Portal.'
+    $new = Join-Path $HOME ('vishwas-new-' + (Get-Date -Format 'yyyyMMddHHmmss'))
+    New-Item -ItemType Directory -Force $new | Out-Null
+    Set-Location $new
+    clasp create-script --type standalone --title 'Unified Vishwas Portal'
+    $made = Join-Path $new '.clasp.json'
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path $made)) { Set-Location $HOME; throw 'The new project could not be made. Copy the messages above and paste them to Claude.' }
+    $id = (Get-Content $made -Raw | ConvertFrom-Json).scriptId
+    Set-Location $HOME
+    Remove-Item -Recurse -Force $new
+  }
+  if ($id -notmatch '^[A-Za-z0-9_-]{20,}$') { throw 'That does not look like a Script ID. Nothing was changed.' }
+  # Never one of the two present apps: their code would be replaced.
+  foreach ($other in 'epf.clasp.json', 'society.clasp.json') {
+    $file = Join-Path $HOME $other
+    if ((Test-Path $file) -and (Get-Content $file -Raw | ConvertFrom-Json).scriptId -eq $id) { throw 'This is the Script ID of one of your present apps. Nothing was changed. Use the ID of the new project.' }
+  }
+  ('{"scriptId":"' + $id + '","rootDir":"."}') | Set-Content -Encoding ascii $linkFile
+}
+$scriptId = (Get-Content $linkFile -Raw | ConvertFrom-Json).scriptId
+Write-Host ('  Project: https://script.google.com/home/projects/' + $scriptId + '/edit')
+
+Write-Host 'Step 3 of 4: sending the code to the project' -ForegroundColor Cyan
+Copy-Item -Force $linkFile (Join-Path $app '.clasp.json')
+Set-Location $app
+clasp push --force
+if ($LASTEXITCODE -ne 0) { Set-Location $HOME; throw 'clasp push failed. Copy the messages above and paste them to Claude.' }
+
+Write-Host 'Step 4 of 4: the link of the app' -ForegroundColor Cyan
+if ($accounts) {
+  Set-Location $HOME
+  Write-Host 'The code is in the project. Signed in as accounts@, open the project shown above:' -ForegroundColor Green
+  Write-Host '  First time: press Vishwas.gs in the list, choose epfVishwasStart above the code > Run > allow the permissions.'
+  Write-Host '              Deploy > New deployment > Web app > Execute as: Me, Who has access: Anyone > Deploy.'
+  Write-Host '  Later:      Deploy > Manage deployments > pencil > New version > Deploy.'
+  return
+}
+$text = 'Update ' + (Get-Date -Format 'dd-MM-yyyy HH:mm')
+$first = -not (Test-Path $deployFile)
+if ($first) {
+  $out = clasp create-deployment --description $text | Out-String
+  $found = [regex]::Match($out, 'AKfyc[A-Za-z0-9_-]+')
+  Set-Location $HOME
+  if (-not $found.Success) { Write-Host $out; throw 'The code is in the project, but no link was made. Copy the messages above and paste them to Claude.' }
+  $found.Value | Set-Content -Encoding ascii $deployFile
+} else {
+  clasp update-deployment ((Get-Content $deployFile -Raw).Trim()) --description $text
+  $ok = $LASTEXITCODE
+  Set-Location $HOME
+  if ($ok -ne 0) { throw 'The code is in the project, but the link still opens the version before. Copy the messages above and paste them to Claude.' }
+}
+Write-Host ''
+Write-Host 'Done. The link of the Unified Vishwas Portal:' -ForegroundColor Green
+Write-Host ('  https://script.google.com/macros/s/' + (Get-Content $deployFile -Raw).Trim() + '/exec')
+if ($first) {
+  Write-Host ''
+  Write-Host 'Once, before the link works, give the project its permissions:' -ForegroundColor Yellow
+  Write-Host ('  1. Open https://script.google.com/home/projects/' + $scriptId + '/edit')
+  Write-Host '  2. Press Vishwas.gs in the list of files. Above the code choose epfVishwasStart, press Run and allow the permissions.'
+}
