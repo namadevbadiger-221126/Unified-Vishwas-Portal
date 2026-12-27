@@ -112,7 +112,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 .bio{width:100%;height:100%;filter:drop-shadow(0 0 4px rgba(240,199,104,.45))}.bio .rg{opacity:.9;transform-origin:50% 50%}
 .bye{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(0,0,0,.72);opacity:0;transition:opacity .3s}
 .bye.go{opacity:1}
-.byeIn{display:grid;justify-items:center;gap:14px;padding:26px 30px;border-radius:22px;background:var(--bg);background-image:linear-gradient(var(--card),var(--card));border:1px solid var(--edge);box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;transform:scale(.92);transition:transform .35s}
+.byeIn{display:grid;justify-items:center;gap:14px;padding:26px 30px;max-height:88vh;overflow:auto;border-radius:22px;background:var(--bg);background-image:linear-gradient(var(--card),var(--card));border:1px solid var(--edge);box-shadow:0 10px 40px rgba(0,0,0,.5);text-align:center;transform:scale(.92);transition:transform .35s}
 .bye.go .byeIn{transform:scale(1)}
 .byeIn .byeBio{display:block;width:86px;height:86px;color:var(--acc);transition:color .5s .35s,opacity .5s .35s}
 .bye.go .byeIn .byeBio{color:var(--dim);opacity:.65}
@@ -123,6 +123,12 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 .bye.go .sw i{left:67px}
 .sw b{position:absolute;top:10px;font-size:12px;letter-spacing:.08em;color:var(--dim)}.sw b:first-of-type{right:13px}.sw b:last-of-type{left:13px;opacity:.45}
 .bye.go .sw b:first-of-type{opacity:.4}.bye.go .sw b:last-of-type{opacity:1;color:var(--ink)}
+.byeIn .fb{display:grid;gap:6px;width:min(320px,78vw);margin-top:4px}
+.byeIn .fb h3{margin:6px 0 0;font-size:13px;font-weight:400;color:var(--ink)}.byeIn .fb h3 i{display:block;font-style:normal;font-size:15px;color:var(--acc)}
+.fbRow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.fbC{min-height:34px;padding:6px 11px;border-radius:17px;border:1px solid var(--edge);background:var(--soft);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.fbC.on{background:var(--acc);color:#1a1200;border-color:var(--acc)}
+.fbNo{font-size:12px;color:var(--dim)}.fbNo i{display:block;font-style:normal;font-size:13.5px;color:var(--acc)}
 .byeIn p{margin:0}.byeIn p i{display:block;font-size:19px;color:var(--acc)}.byeIn p span{display:block;font-size:14px;color:var(--dim);margin-top:2px}
 @media(prefers-reduced-motion:reduce){.bye,.byeIn,.byeIn .byeBio,.sw i{transition:none}.bye.go .byeIn .bio .rg{animation:none}}
 .name3{text-align:center;padding:8px 0 4px}.name3 b{display:block;font-family:var(--head);font-weight:400;font-size:28px;line-height:1.3;color:var(--acc)}.name3 b+b{font-size:20px;color:#fff}.name3 b+b+b{font-size:17px;color:var(--topd)}.name3 b+b+b.sa{font-family:EpfLipi,serif}
@@ -639,7 +645,7 @@ const S = {
 lang: () => ({ a: 'login', name: 1, q: 'Choose your language', kn: 'ಭಾಷೆ ಆರಿಸಿ', x: 'You can change it at any time in Settings.', o: [['kn', '<i class="lc kd" lang="kn">ಕನ್ನಡ</i>', 'Kannada and English'], ['sa', '<i class="lc sa" lang="sa">संस्कृतम्</i>', 'Sanskrit and English']].map(l => ({ t: l[1] + `<span>${l[2]}</span>`, go: () => { setLook('lang', l[0]); if (st.length > 1) st.pop(); else st = wantFace ? ['start', 'login'] : ['start']; }, i: 'lang' })) }),
 start: () => ({ a: 'login', name: 1, q: 'How do you want to open it?', kn: 'ಹೇಗೆ ತೆರೆಯಬೇಕು?', b: scanner(faceLogin), o: [O('Look at my face', FACE.has ? 'This phone knows you' : 'When your face is registered', faceLogin, 'face')].concat(FACE.has ? [] : O('Register my face', 'The first time: log in once, then one look opens the app', faceFirst, 'user'), O('Use my mobile number', 'Code or password', 'login', 'lock')), h: 'The first time, choose <b>Register my face</b>. You log in once with your mobile number and then turn on face login; from that day one look opens the app. Your face never leaves your phone: no picture is taken or sent.' }),
 set: () => ({ a: 'set', q: 'What do you want to change?', kn: 'ಏನು ಬದಲಿಸಬೇಕು?', all: 1, o: [O('Look', { light: 'Light', dark: 'Dark', crystal: 'Crystal', society: 'Society' }[look.look], 'set-look', 'gem'), O('Language', isSa() ? 'Sanskrit and English' : 'Kannada and English', 'lang', 'lang')].concat(memberSessionToken && got('main') ? O('My name in ' + (isSa() ? 'Sanskrit' : 'Kannada'), myName(), 'set-name', 'user') : [], memberSessionToken ? O('Face login', FACE.has ? 'It is on for this phone' : 'Open the app with one look', 'face', 'face') : [], FACE.here ? [] : O('App icon', 'Put it on this phone or computer', iconPage, 'plus')) }),
-'set-name': () => ({ a: 'set', q: 'Your name in ' + (isSa() ? 'Sanskrit' : 'Kannada'), kn: 'ನಿಮ್ಮ ಹೆಸರು', x: 'The app writes your name from its English spelling. Correct it here if it is not right. It stays on this phone and changes nothing in the Society\'s records.', in: { type: 'text', label: 'Your name', val: myName(), save: v => { keep('epfVishwasName:' + L(), v.trim()); st.pop(); }, ok: v => v.trim() ? '' : 'Write your name, or press Back to keep it as it is.' }, g: ['Keep this name'], alt: ['Write it again from English', () => { keep('epfVishwasName:' + L(), ''); st.pop(); }] }),
+'set-name': () => ({ a: 'set', q: 'Your name in ' + (isSa() ? 'Sanskrit' : 'Kannada'), kn: 'ನಿಮ್ಮ ಹೆಸರು', x: 'Write it in English letters and the app puts it in the script, or write it in the script itself. It stays on this phone and changes nothing in the Society\'s records.', in: { type: 'text', label: 'Your name', val: myName(), save: v => { const t = v.trim(); keep('epfVishwasName:' + L(), /[A-Za-z]/.test(t) ? inScript(t, isSa()) : t); st.pop(); }, ok: v => v.trim() ? '' : 'Write your name, or press Back to keep it as it is.' }, g: ['Keep this name'], alt: ['Write it again from English', () => { keep('epfVishwasName:' + L(), ''); st.pop(); }] }),
 'set-look': () => ({ a: 'set', q: 'Which look do you like?', kn: 'ಯಾವ ನೋಟ?', o: [['light', 'Light', 'For the day', 'sun'], ['dark', 'Dark', 'Easy on the eyes at night', 'moon'], ['crystal', 'Crystal', 'Black glass and gold', 'gem'], ['society', 'Society', 'Charcoal, gold and copper', 'bank']].map(l => O(l[1], l[2], () => setLook('look', l[0]), l[3])), sel: ['light', 'dark', 'crystal', 'society'].indexOf(look.look), g: ['Good', '<'] }),
 face: () => { const f = got('face'), on = f.devices; return { a: 'set', q: FACE.has ? 'Face login is on' : 'Turn on face login', kn: FACE.has ? 'ಮುಖ ಗುರುತು ಚಾಲ್ತಿಯಲ್ಲಿದೆ' : 'ಮುಖ ಗುರುತು ಆರಂಭಿಸಿ', x: FACE.has ? '' : 'Next time one look at your phone opens the app.', b: scanner(FACE.has ? null : faceOn) + (on.length ? rows(on.map(x => [x.device, x.used ? 'Last used ' + day(x.used) : 'Since ' + day(x.since)])) : ''),
   g: FACE.has ? ['Good', 'home'] : ['Turn on face login', faceOn], alt: on.length ? ['Turn off face login', W('Turn off face login?', 'You then log in with your mobile number again, on every phone.', [], ['Turn off face login', () => work('Turning it off…', mine('epfFaceOff', ''), () => { FACE.has = false; fresh('face'); launcher('epf-face-drop'); })], ['No, keep it', 'x'])] : null, h: 'Your phone checks your face or finger itself, as when you unlock it. The Society gets only a “yes” from the phone, never a picture. Whoever can unlock this phone can then open your account, so do not turn it on for a shared phone.' }; },
@@ -864,14 +870,42 @@ const three = k => { const A = area(k); return `<b>${A.first}</b><span>${A.en}</
 const BIO = `<svg class="bio" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2">
 <circle class="rg" cx="24" cy="24" r="20.5" stroke-width="2.3" stroke-dasharray="107 22" stroke-dashoffset="-75.5"></circle><path class="pw" d="M24 8v6.5" stroke-width="2.6"></path>
 <g class="fp" stroke-width="1.7"><path d="M12.5 30.5c0-6.4 5.1-11.5 11.5-11.5s11.5 5.1 11.5 11.5v3.5"></path><path d="M16.5 31.5c0-4.1 3.4-7.5 7.5-7.5s7.5 3.4 7.5 7.5v4.5"></path><path d="M20.5 32.5c0-1.9 1.6-3.5 3.5-3.5s3.5 1.6 3.5 3.5v4.5"></path><path d="M24 33.5v4.5"></path><path d="M12.8 34.5c.2 1.4.5 2.4 1 3.5"></path></g></svg>`;
+// The two questions of the present apps, pressed only, never asked for: the same codes as
+// AppFeedback.js. After an answer this device is not asked again for thirty days.
+const FB_HARD = [['NONE', 'Nothing was difficult'], ['LOGIN', 'Logging in'], ['FIND', 'Finding an option'], ['PAY', 'Payment or receipt'], ['LOAN', 'Loan application'], ['DETAILS', 'Changing details'], ['READ', 'Words not clear'], ['SLOW', 'It was slow']];
+const FB_LIKE = [['EASY', 'Easy to use'], ['PAY', 'Payment by QR'], ['ACCOUNT', 'Loan and share details'], ['LOAN', 'Smart Loan'], ['HOME', 'No office visit'], ['KANNADA', isSa() ? 'Sanskrit words' : 'Kannada words']];
+const FB_KEY = 'epfVishwasFeedbackAt';
+const fbAsk = () => { const at = Number(keep(FB_KEY) || 0); return !at || Date.now() - at > 30 * 24 * 3600e3; };
 let byeOn = 0;
 function bye() {
   clearTimeout(byeOn);
+  const token = memberSessionToken, ask = token && fbAsk();
+  const chips = (list, kind) => list.map(x => `<button type="button" class="fbC" data-fb="${kind}" data-code="${x[0]}">${esc(x[1])}</button>`).join('');
   const w = document.createElement('div'); w.className = 'bye'; w.setAttribute('role', 'status');
-  w.innerHTML = `<div class="byeIn"><span class="byeBio">${BIO}</span><span class="sw"><i></i><b>ON</b><b>OFF</b></span><p><i class="lc" lang="${L()}">${loc('Thank you')}</i><span>Thank you. You are logged out.</span></p></div>`;
+  w.innerHTML = `<div class="byeIn"><span class="byeBio">${BIO}</span><span class="sw"><i></i><b>ON</b><b>OFF</b></span>`
+    + `<p><i class="lc" lang="${L()}">${loc('Thank you')}</i><span>Thank you. You are logged out.</span></p>`
+    + (ask ? `<div class="fb"><h3><i class="lc" lang="${L()}">${loc('What was difficult?')}</i><span>What was difficult?</span></h3><div class="fbRow">${chips(FB_HARD, 'hard')}</div>`
+      + `<h3><i class="lc" lang="${L()}">${loc('What did you like most?')}</i><span>What did you like most?</span></h3><div class="fbRow">${chips(FB_LIKE, 'like')}</div>`
+      + `<p class="fbNo"><i class="lc" lang="${L()}">${loc('Answering is not needed')}</i><span>Answering is not needed. This closes by itself.</span></p></div>` : '')
+    + `</div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('go'));
   leave(); draw();
-  byeOn = setTimeout(() => { w.classList.remove('go'); setTimeout(() => w.remove(), 400); }, calm.matches ? 1600 : 2300);
+  const shut = wait => { clearTimeout(byeOn); byeOn = setTimeout(() => { w.classList.remove('go'); setTimeout(() => { if (w.isConnected) w.remove(); }, 400); }, wait); };
+  shut(ask ? 12000 : (calm.matches ? 1600 : 2300));
+  if (!ask) return;
+  const sent = { hard: [], like: [] };
+  w.querySelectorAll('[data-fb]').forEach(b => { b.onclick = () => {
+    const kind = b.dataset.fb, code = b.dataset.code, list = sent[kind], at = list.indexOf(code);
+    if (at >= 0) { list.splice(at, 1); b.classList.remove('on'); } else { list.push(code); b.classList.add('on'); }
+    shut(4000);
+    clearTimeout(sent.t); sent.t = setTimeout(() => {
+      if (!sent.hard.length && !sent.like.length) return;
+      keep(FB_KEY, String(Date.now()));
+      call('epfMemberAppFeedback', token, { difficult: sent.hard, liked: sent.like, suggestion: '' }).catch(() => {});
+      const note = w.querySelector('.fbNo'); if (note) note.innerHTML = `<i class="lc" lang="${L()}">${loc('Thank you')}</i><span>Thank you. The Society has your answer.</span>`;
+      shut(1800);
+    }, 1200);
+  }; });
 }
 const bioTab = () => bt('bioOff', `<span class="byeBio">${BIO}</span><i class="lc" lang="${L()}">${loc('Log out')}</i><span>Log out</span>`, bye, 'aria-label="Log out"');
 const tab = (t, f) => bt('', `<i class="lc" lang="${L()}">${loc(t)}</i>${esc(t)}`, f);

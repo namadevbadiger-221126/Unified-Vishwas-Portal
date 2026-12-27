@@ -142,6 +142,20 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   sitting. The two emblems with the name between them stay in the band at the top of the front page,
   as in 1.2.
 
+## Version 1.4 (27-12-2026: the feedback, and the name in the script)
+
+- **The log out answer now asks the two questions of the present apps** (owner: "Feedback not
+  asking"): "What was difficult?" and "What did you like most?", pressed only, the same codes as
+  `AppFeedback.js` (`FB_HARD`, `FB_LIKE` in `SimpleAppUI.html`). Nothing is needed: the card closes
+  by itself after twelve seconds, or soon after an answer. The answer is sent with the session the
+  member has just left (the browser forgets the token, the server's session is still live), and the
+  device is not asked again for thirty days (`epfVishwasFeedbackAt`). An office or test sign-in and a
+  member who answered lately see the thanks alone.
+- **A name typed in English letters is written in the script** (owner: "when i edit my name in
+  english itis not showing in kannada"). Settings → My name in Kannada / Sanskrit now puts anything
+  with Latin letters through `inScript()` before it is kept; a name typed in the script itself is
+  kept as it is. "Write it again from English" is unchanged.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in
