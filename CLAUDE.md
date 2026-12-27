@@ -217,6 +217,22 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   buttons and Save the QR picture are. **No link or QR was changed**: the links are still made only in `MemberPayUI.html`.
 - The heading cut at the top in the screenshot was the page scrolled under the step band, not a fault.
 
+## Version 1.8 (27-12-2026: explanations in Kannada, Face Login, the short code email)
+
+- **Long explanations in Kannada too** (owner on a card: "B. In kannada also use as Face Login"): with Kannada chosen, the
+  subtitle of each option, the line under a question, the help ("Not sure?") and the "why / what to do" sheets show the
+  Kannada line first and the English under it (`LONG` from `EPF_SIMPLE_LONG` in `SimpleWordsUI.html`, `kl()` in
+  `SimpleAppUI.html`). Sanskrit pages are as before. Lines that carry a figure stay in English alone. **A new explanation
+  needs its line `English|Kannada` in `EPF_SIMPLE_LONG`.**
+- The Kannada word for face login is **ಫೇಸ್ ಲಾಗಿನ್** everywhere (owner's word), not ಮುಖ ಲಾಗಿನ್.
+- **The code email** (owner, all three apps): taken from epf-society `CodeEmail.js` (version 2.40.0 there): the code first in the
+  subject so the phone's notification shows it, short lines in Kannada then English, the Society logo with a turning ring
+  below. Nothing of it is written here.
+- **Payment page = the present apps' new one** (taken `MemberPayUI.html`, `epfPay.ways`): amount, QR, Save the QR picture (JPG,
+  PNG, PDF, Copy), UPI ID with the amount to type, I have paid, app buttons folded as "Coming soon". The page of 1.7 used
+  functions that file no longer has; `pay-qr` now only places `ways`. No link or QR was changed.
+- Dry run: all 2,327 pass. Pay page and Kannada pages looked at in a browser (Pixel 7, Crystal). Not yet tested in Apps Script.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in
