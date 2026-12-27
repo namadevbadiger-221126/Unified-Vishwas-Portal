@@ -259,7 +259,7 @@ window.addEventListener('message', e => {
 });
 const askPhone = (type, more) => new Promise((ok, no) => { const id = String(Math.random()).slice(2); FACE.open[id] = [ok, no]; launcher(type, Object.assign({ id }, more)); });
 const useNumber = ['Use my mobile number', () => { st = ['start', 'login']; }];
-const iconPage = () => { window.open(LAUNCH + '/unified-vishwas-portal/?app=' + encodeURIComponent(SETUP.own || ''), '_top'); };
+const iconPage = () => { window.open(LAUNCH + '/Unified-Vishwas-Portal/?app=' + encodeURIComponent(SETUP.own || ''), '_top'); };
 const noFace = () => {
   if (!FACE.here) return W('Face login opens from the app icon', 'A phone does the face check only for an app on its own screen, not in a browser page.', ['Put the app icon on your phone', 'Open the app from the icon'], ['Put the icon on my phone', iconPage], memberSessionToken ? ['Not now', 'x'] : useNumber)();
   W('This phone has no face or finger lock', 'Face login uses the lock of the phone itself.', ['In the settings of the phone, turn on the face or finger lock', 'Then come back here'], memberSessionToken ? ['Good', 'x'] : useNumber, memberSessionToken ? null : ['Go back', 'x'])();

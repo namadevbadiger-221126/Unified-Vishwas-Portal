@@ -1,6 +1,6 @@
 # App icon of the Unified Vishwas Portal
 
-Published by GitHub Pages at `https://namadevbadiger-221126.github.io/unified-vishwas-portal/`
+Published by GitHub Pages at `https://namadevbadiger-221126.github.io/Unified-Vishwas-Portal/`
 (only from the `main` branch). One icon and one name for both accounts.
 
 - **Which app it opens:** the app itself opens this page (Settings → App icon) with its own `/exec` address in `?app=…`. The

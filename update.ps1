@@ -1,6 +1,6 @@
 # Unified Vishwas Portal: makes its own Apps Script project the first time, and updates it every time after that.
 # The two present apps are not touched. Run in Windows PowerShell with one line:
-#   irm https://raw.githubusercontent.com/namadevbadiger-221126/unified-vishwas-portal/main/update.ps1 | iex
+#   irm https://raw.githubusercontent.com/namadevbadiger-221126/Unified-Vishwas-Portal/main/update.ps1 | iex
 # For the project of the accounts@ account, put this in front:   $env:VISHWAS = 'accounts';
 #
 # The project link (Script ID) and the link of the app stay in your home folder and never go to GitHub.
@@ -11,14 +11,14 @@ $env:VISHWAS = $null
 $name = if ($accounts) { 'vishwas-accounts' } else { 'vishwas' }
 $linkFile = Join-Path $HOME ($name + '.clasp.json')
 $deployFile = Join-Path $HOME ($name + '.deployment.txt')
-$folder = Join-Path $HOME 'unified-vishwas-portal-main'
+$folder = Join-Path $HOME 'Unified-Vishwas-Portal-main'
 $app = Join-Path $folder 'app'
 
 Write-Host ''
 Write-Host 'Step 1 of 4: downloading the latest code from GitHub' -ForegroundColor Cyan
 Set-Location $HOME   # leave the old folder so it can be replaced
 $zip = Join-Path $HOME 'vishwas.zip'
-Invoke-WebRequest 'https://github.com/namadevbadiger-221126/unified-vishwas-portal/archive/refs/heads/main.zip' -OutFile $zip -UseBasicParsing
+Invoke-WebRequest 'https://github.com/namadevbadiger-221126/Unified-Vishwas-Portal/archive/refs/heads/main.zip' -OutFile $zip -UseBasicParsing
 if (Test-Path $folder) { Remove-Item -Recurse -Force $folder }
 Expand-Archive $zip -DestinationPath $HOME -Force
 Remove-Item -Force $zip

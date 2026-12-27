@@ -26,7 +26,7 @@ sessions; keep this file up to date in the same commit as a change.
 
 ## Update
 
-Windows PowerShell: `irm https://raw.githubusercontent.com/namadevbadiger-221126/unified-vishwas-portal/main/update.ps1 | iex`
+Windows PowerShell: `irm https://raw.githubusercontent.com/namadevbadiger-221126/Unified-Vishwas-Portal/main/update.ps1 | iex`
 (accounts@ project: `$env:VISHWAS = 'accounts';` in front). The first run makes the project and its link; then `epfVishwasStart` is run once in the
 editor for the permissions. Links and IDs stay in the owner's home folder.
 
@@ -77,4 +77,4 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   - **Icon page `vishwas/`** (see its HOW-TO-INSTALL.md), one for both accounts; it goes live only from `main`.
   Dry run `epfDryRunFaceLogin` (31 checks, with the worked example of RFC 6979); all 2,295 pass in both apps. From the icon page to the member's page
   pressed through in a browser with a made-up phone key. Not covered: a real phone, Apps Script itself. **Merged into `main` the same day on the owner's word
-  ("merge it"), version 2.36.0.** It opens with `/exec?simple=1`; the two portals have no button to it (they were not to be changed), only a Help topic.
+  ("merge it"), version 2.36.0.** At that time it opened with `/exec?simple=1`; the two portals have no button to it (they were not to be changed), only a Help topic.
