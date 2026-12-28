@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Unified Vishwas Portal",
   "short_name": "Vishwas",
-  "description": "Member app of The EPF Employees' Co-operative Credit Society Limited (R), Navanagar, Hubballi.",
+  "description": "Member app of The Employees’ Provident Fund Staff Co-operative Credit Society Limited (R), Navanagar, Hubballi.",
   "start_url": "./?launch=1",
   "scope": "./",
   "display": "standalone",

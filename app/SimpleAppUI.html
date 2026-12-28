@@ -80,6 +80,7 @@ i.lc{font-style:normal;display:block;font-family:var(--head);font-weight:400}
 .more{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;margin-top:8px;color:var(--on);font-weight:600;text-align:center}.more svg{transform:rotate(90deg)}.more i.lc,.more span{display:inline}
 .go{display:block;width:100%;min-height:58px;margin-top:20px;padding:10px 18px;font-size:16px;line-height:1.3;text-align:center;box-shadow:var(--sh)}.go i.lc{font-size:19px}.go:active{filter:brightness(1.08)}
 .alt,.ask{display:block;width:100%;min-height:50px;margin-top:8px;text-align:center;color:var(--on);font-weight:600;line-height:1.35}
+.inv{white-space:pre-line;font-size:15px;line-height:1.5}
 .tip{margin:8px 0 14px;padding:14px 18px;overflow-wrap:anywhere;background:var(--soft);box-shadow:none}
 dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}dt{flex-shrink:0;max-width:62%;color:var(--dim)}dd{font-weight:600;text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}dl+*,.card+*{margin-top:14px}
 .ok{display:grid;place-items:center;padding:14px 0 6px}.mid{text-align:center}
@@ -209,6 +210,7 @@ dl{padding:4px 18px}dl div:last-child{border:0}dl div{display:flex;justify-conte
 <?!= include('ReceiptCopyUI'); ?>
 <?!= include('MemberPayUI'); ?>
 <?!= include('SimpleWordsUI'); ?>
+<?!= include('InviteUI'); ?>
 <script>
 (function () {
 'use strict';
@@ -251,9 +253,9 @@ const steps = a => { const v = a.slice(-6), mx = Math.max(...v, 1); return `<svg
 // The emblem: a V for Vishwas, closed by a promise.
 const APP = { en: 'Unified Vishwas Portal', sa: 'एकीकृत विश्वास पोर्टल', kn: 'ಏಕೀಕೃತ ವಿಶ್ವಾಸ್ ಪೋರ್ಟಲ್' };
 const icon = w => `<span style="flex:none;display:grid;place-items:center;width:${w}px;height:${w}px;border-radius:${w * .28}px;background:var(--btn);color:var(--btni);border:1px solid var(--edge)"><svg aria-hidden="true" width="${w * .62}" height="${w * .62}" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M7 9l13 23L33 9" stroke-width="5"/><path d="M15 9h10" stroke-width="3" opacity=".7"/></svg></span>`;
-const AR = { dhana: ['Money Movement', 'ಧನ ಗತಿ', 'chart', 'धन गति'], profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'], off: ['Society office', 'ಸಂಘದ ಕಛೇರಿ', 'bank', 'सङ्घकार्यालयः'] };
+const AR = { inv: ['Invite to Vishwas', 'ವಿಶ್ವಾಸ್ ಆಹ್ವಾನ', 'heart', 'विश्वास आह्वानम्'], dhana: ['Money Movement', 'ಧನ ಗತಿ', 'chart', 'धन गति'], profile: ['My profile', 'ನನ್ನ ವಿವರ', 'user', 'मम परिचयः'], shares: ['My shares', 'ನನ್ನ ಷೇರು', 'chart', ''], loan: ['My loans', 'ನನ್ನ ಸಾಲ', 'rupee', ''], meet: ['Meetings', 'ಸಭೆಗಳು', 'cal', 'सभाः'], pay: ['Pay the Society', 'ಪಾವತಿಸಿ', 'card', 'सङ्घाय ददातु'], help: ['Help', 'ಸಹಾಯ', 'help', 'साहाय्यम्'], set: ['Settings', 'ಸೆಟ್ಟಿಂಗ್ಸ್', 'gear', 'विन्यासः'], login: ['Log in', 'ಲಾಗಿನ್', 'lock', 'प्रवेशः'], off: ['Society office', 'ಸಂಘದ ಕಛೇರಿ', 'bank', 'सङ्घकार्यालयः'] };
 // The Society's own names (owner, 26-12-2026): Sanskrit, how it is said, plain English, Kannada script.
-const NM = { quick: ['शीघ्र बन्धु', 'Shighra Bandhu', 'Quick Advance', 'ಶೀಘ್ರ ಬಂಧು'], epay: ['मुद्रा अर्पण', 'Mudra Arpana', 'Easy Pay', 'ಮುದ್ರಾ ಅರ್ಪಣ'], dhana: ['धन गति', 'Dhana Gati', 'Money Movement', 'ಧನ ಗತಿ'], shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'],
+const NM = { inv: ['विश्वास आह्वान', 'Vishwas Ahvana', 'Invite to the app', 'ವಿಶ್ವಾಸ್ ಆಹ್ವಾನ'], quick: ['शीघ्र बन्धु', 'Shighra Bandhu', 'Quick Advance', 'ಶೀಘ್ರ ಬಂಧು'], epay: ['मुद्रा अर्पण', 'Mudra Arpana', 'Easy Pay', 'ಮುದ್ರಾ ಅರ್ಪಣ'], dhana: ['धन गति', 'Dhana Gati', 'Money Movement', 'ಧನ ಗತಿ'], shares: ['अंश निधि', 'Amsha Nidhi', 'Shares', 'ಅಂಶ ನಿಧಿ'], loan: ['सहाय बन्धु', 'Sahaya Bandhu', 'Loan', 'ಸಹಾಯ ಬಂಧು'], move: ['ऋण गति', 'Runa Gati', 'Loan movement', 'ಋಣ ಗತಿ'], left: ['ऋण शेष', 'Runa Shesha', 'Loan balance', 'ಋಣ ಶೇಷ'], grow: ['अंश समृद्धि', 'Amsha Samriddhi', 'Share growth', 'ಅಂಶ ಸಮೃದ್ಧಿ'], dividend: ['समृद्धि अंश', 'Samriddhi Amsha', 'Dividend', 'ಸಮೃದ್ಧಿ ಅಂಶ'], interest: ['सहाय समृद्धि', 'Sahaya Samriddhi', 'Interest', 'ಸಹಾಯ ಸಮೃದ್ಧಿ'],
   sadasya: ['सदस्य बन्धु', 'Sadasya Bandhu', 'My member account', 'ಸದಸ್ಯ ಬಂಧು'], karya: ['कार्य पाल', 'Karya Pala', 'The Society office', 'ಕಾರ್ಯ ಪಾಲ'], lekka: ['लेखा दृष्टि', 'Lekha Drishti', 'The Audit Cell', 'ಲೇಖಾ ದೃಷ್ಟಿ'] };
 /* ---------------- two languages at a time, names in three scripts ---------------- */
 const look = document.documentElement.dataset, WORDS = {}, ASK = {};
@@ -727,6 +729,10 @@ const textIn = (label, min, save, more) => Object.assign({ type: 'text', label, 
 const mailIn = save => ({ type: 'text', label: 'Email', mode: 'email', save: v => save(v.trim()), ok: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) ? '' : 'An email looks like name@example.com. There is no space in it.' });
 const mobIn = save => ({ type: 'num', len: 10, save: v => /^[6-9]/.test(v) ? save(v) : W('This is not a mobile number', 'An Indian mobile number begins with 6, 7, 8 or 9.', ['Press Clear and enter it again'], ['Correct it', 'x'])() });
 
+const inviteText = () => window.epfInvite(!!officeToken, SETUP.own);
+const inviteCopy = () => { const t = document.createElement('textarea'); t.value = inviteText(); t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} t.remove();
+  ok ? W('The message is copied', 'Open WhatsApp, press and hold in the message box, and press Paste.', [], ['Good', 'x'])() : W('The message was not copied', 'This phone does not allow it.', ['Press Send on WhatsApp instead'], ['Good', 'x'])(); };
+
 const S = {
 /* first opening, settings */
 lang: () => ({ a: 'login', name: 1, q: 'Choose your language', kn: 'ಭಾಷೆ ಆರಿಸಿ', x: 'You can change it at any time in Settings.', o: [['kn', '<i class="lc kd" lang="kn">ಕನ್ನಡ</i>', 'Kannada and English'], ['sa', '<i class="lc sa" lang="sa">संस्कृतम्</i>', 'Sanskrit and English']].map(l => ({ t: l[1] + `<span>${l[2]}</span>`, go: () => { setLook('lang', l[0]); if (st.length > 1) st.pop(); else st = wantFace ? ['start', 'login'] : ['start']; }, i: 'lang' })) }),
@@ -738,6 +744,12 @@ face: () => { const f = got('face'), on = f.devices; return { a: 'set', q: FACE.
   g: FACE.has ? ['Good', 'home'] : ['Turn on face login', faceOn], alt: on.length ? ['Turn off face login', W('Turn off face login?', 'You then log in with your mobile number again, on every phone.', [], ['Turn off face login', () => work('Turning it off…', mine('epfFaceOff', ''), () => { FACE.has = false; fresh('face'); launcher('epf-face-drop'); })], ['No, keep it', 'x'])] : null, h: 'Your phone checks your face or finger itself, as when you unlock it. The Society gets only a “yes” from the phone, never a picture. Whoever can unlock this phone can then open your account, so do not turn it on for a shared phone.' }; },
 'face-code': () => ({ a: 'set', q: 'The code from your email', kn: 'ಕೋಡ್ ಒತ್ತಿ', x: 'You logged in with the first password, which others may know. So this code is needed once.', in: { type: 'num', len: 6, save: faceMake }, g: ['Continue'] }),
 'face-ok': () => ({ a: 'set', b: done('Face login is on', 'Next time, press “Look at my face”.'), g: ['Go home', 'home'], end: 1 }),
+
+/* the WhatsApp invitation (words in InviteUI.html): the owner's letter from the office page, a short message from a member */
+inv: () => ({ a: 'inv', q: 'Invite others to Vishwas', kn: 'ವಿಶ್ವಾಸ್‌ಗೆ ಆಹ್ವಾನಿಸಿ', x: 'WhatsApp opens with this message. Choose the people or the group there, and press Send.',
+  b: `<div class="tip inv">${esc(inviteText()).replace(/\*([^*\n]+)\*/g, '<b>$1</b>').replace(/(https:\S+)/, '<u>$1</u>')}</div>`,
+  g: ['Send on WhatsApp', () => { window.open('https://wa.me/?text=' + encodeURIComponent(inviteText()), '_blank'); }], alt: ['Copy the message', inviteCopy],
+  h: 'Only the link of the app goes out. No name, mobile number or amount of yours is in it. You can change the words in WhatsApp before you press Send.' }),
 
 /* log in */
 login: () => ({ a: 'login', n: [1, 3], q: 'Your mobile number', kn: 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ', x: 'The number the Society has for you. This phone remembers it.', in: { type: 'num', len: 10, start: keep('epfSimpleMobile'), save: who }, g: ['Continue'], h: 'The app finds you by your mobile number. If you have a new number, the Society office changes it for you. An administrator or the Audit Cell can log in with the email or the User ID of their own row instead.', alt: ['I log in for the Society office', 'off-id'] }),
@@ -762,7 +774,7 @@ off2: () => ({ a: 'login', n: [3, 4], q: 'How do you want to log in?', kn: 'ಹ�
 office: () => { const o = got('off');
   return { a: 'off', nm: o.role === 'AUDITOR' ? 'lekka' : 'karya', q: 'Namaste' + (o.name ? ', ' + o.name.split(' ')[0] : ''), kn: 'ನಮಸ್ತೆ',
     b: rows([['Signed in as', o.label], ['Sign-in', o.userId]]) + '<p class="tip">This app is the members\' app. The office screens are in the present app, where you are already signed in as the same person.</p>',
-    o: [O('Open the present app', 'Every office screen is there', PORTAL[1], 'go'), O('Log out', 'Close this account on this phone', bye, 'lock')], end: 1,
+    o: [O('Open the present app', 'Every office screen is there', PORTAL[1], 'go'), O('Invite members on WhatsApp', 'Your letter and the link of this app', 'inv', 'heart'), O('Log out', 'Close this account on this phone', bye, 'lock')], end: 1,
     h: 'The Vishwas portal keeps only what a member needs. Your sign-in is here so that one number opens the right account, and the office work itself stays in the present app.' }; },
 
 /* profile */
@@ -1032,7 +1044,7 @@ function homePage() {
   const note = (bad ? badBox(['main', 'graph', 'rest'], C.main.v) + '<div style="height:14px"></div>' : '') +
     (w.length ? bt('pay need', chip('bell') + `<div><b>${both(w[0][0])}</b><span>${esc(w[0][1])}${w.length > 1 ? '. ' + (w.length - 1) + ' more after this' : ''}</span></div>${press1()}`, () => go(w[0][2])) : offer ? bt('pay need', chip('face') + `<div><b>${both('Turn on face login')}</b><span>Then one look opens the app</span></div>${press1()}`, () => { keep('epfVishwasFaceLater', '1'); go('face'); }) : '');
   const three3Row = `<div class="trio">${[['quick', 'ln-type'], ['epay', 'pay'], ['dhana', 'mv']].map(x => bt('tri', ball() + `<div>${three3(x[0])}</div>`, () => go(x[1]))).join('')}</div>`;
-  const mid = (face ? `<div class="meRow">${face}${hi}</div>` : hi) + note + `<div class="dial">${orb()}${k4.map(gate).join('')}</div>` + pay + three3Row;
+  const mid = (face ? `<div class="meRow">${face}${hi}</div>` : hi) + note + `<div class="dial">${orb()}${k4.map(gate).join('')}</div>` + pay + three3Row + bt('pay', chip('heart') + `<div><b>${area('inv').first}</b><span>${area('inv').en}</span></div>${press1()}`, () => go('inv'));
   return `<div class="band"><div class="who">${face || icon(48)}<div>${mark3()}${nameLine() ? `<span class="me">${nameLine()}</span>` : ''}</div></div></div><div class="scr">${mid}</div><div class="bar">${tab('Help', () => go('help'))}${tab('Settings', () => go('set'))}${bioTab()}</div>`;
 }
 

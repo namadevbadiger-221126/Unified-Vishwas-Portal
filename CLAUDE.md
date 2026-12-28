@@ -233,6 +233,19 @@ editor for the permissions. Links and IDs stay in the owner's home folder.
   functions that file no longer has; `pay-qr` now only places `ways`. No link or QR was changed.
 - Dry run: all 2,327 pass. Pay page and Kannada pages looked at in a browser (Pixel 7, Crystal). Not yet tested in Apps Script.
 
+## Version 1.9 (28-12-2026: the WhatsApp invitation; goes to `main` only on the owner's word)
+
+- **ವಿಶ್ವಾಸ್ ಆಹ್ವಾನ Vishwas Ahvana · Invite to the app**: an option of its own, at the foot of the home page and on the office page
+  (owner: "this link should be separate option"). Words in `app/InviteUI.html`: from the office page the owner's own letter in the
+  first person (the effort, "it should not go to waste", the new generation nano society, why the name is Vishwas); from a member
+  a short message to pass on. Send on WhatsApp opens `wa.me` with the words ready (people are chosen in WhatsApp, nothing goes by
+  itself); Copy the message for the rest. Keep the letter short: the whole of it travels in the link (about 5,400 characters).
+- The link in it is the icon page with `?v=<number of the app>`, a shorter form of `?app=<the /exec address>`; both work. The number
+  comes from the running app, so no address is written in the repository.
+- The icon page has the picture and words WhatsApp shows with the link (`og:` lines in `index.html`, `icons/invite.jpg`), and the
+  registered name of 27-12-2026. `Config.js` here still has the earlier name until the rules are taken again.
+- Looked at in a browser with made-up data at 390 px. Not yet tested on a real phone or in WhatsApp.
+
 ## The link of the app, and the icon (27-12-2026)
 
 - **The /exec link must never change.** `update.ps1` makes a deployment once and keeps its ID in

@@ -1,0 +1,34 @@
+<!-- Unified Vishwas Portal: the WhatsApp invitation (owner, 28-12-2026), an option of its own on the home page and on the office page.
+     office = the owner's own letter, in the first person; member = a short message one member passes on to another.
+     Only the public link of the app goes out: no name, number or figure of anyone. Nothing is sent by itself:
+     WhatsApp opens with the words ready, and the sender chooses the people there and presses Send.
+     Keep it short: the whole message travels inside a link. -->
+<script>
+window.epfInvite = function (office, own) {
+  'use strict';
+  const id = (String(own || '').match(/\/s\/([A-Za-z0-9_-]{20,200})\/exec/) || [])[1] || '';
+  const link = 'https://namadevbadiger-221126.github.io/Unified-Vishwas-Portal/' + (id ? '?v=' + id : '');
+  const society = 'The Employees’ Provident Fund Staff Co-operative Credit Society Limited (R), Navanagar, Hubballi';
+  const steps = '1. ಲಿಂಕ್ ಒತ್ತಿ · Press the link\n2. ಐಕಾನ್ ಫೋನ್‌ಗೆ ಸೇರಿಸಿ · Put the icon on your phone\n3. ನಿಮ್ಮ ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯಿಂದ ಲಾಗಿನ್ ಆಗಿ · Log in with your registered mobile number';
+  const safe = '🔒 ಲಾಗಿನ್ ಕೋಡ್ ಯಾರಿಗೂ ಹೇಳಬೇಡಿ · Never share your login code.';
+  const letter = [
+    '🙏 *ನಮಸ್ಕಾರ, ಆತ್ಮೀಯ ಸದಸ್ಯ ಬಂಧುಗಳೇ!*',
+    'ನಮ್ಮ ಸಂಘದ ಹೊಸ ಆ್ಯಪ್ *ವಿಶ್ವಾಸ್* ನಿಮ್ಮನ್ನು ಹೃತ್ಪೂರ್ವಕವಾಗಿ ಸ್ವಾಗತಿಸುತ್ತದೆ.',
+    'ನಾವು ಕೆಲವೇ ಸದಸ್ಯರು, ಆದರೆ ನಮ್ಮ ಕನಸು ದೊಡ್ಡದು. ವಿಶ್ರಾಂತಿಯಿಲ್ಲದೆ ದುಡಿದು, ನನ್ನ ಸಮಯ ಮತ್ತು ಬುದ್ಧಿಯನ್ನೆಲ್ಲ ಕೊಟ್ಟು ಇದನ್ನು ನಿಮಗಾಗಿ ಕಟ್ಟಿದ್ದೇನೆ. ಈ ಶ್ರಮ ವ್ಯರ್ಥವಾಗದಿರಲಿ. ನೀವು ಬಳಸಿದಾಗಲೇ ಅದು ಸಾರ್ಥಕ.',
+    'ಬನ್ನಿ, ಎಲ್ಲರೂ ಸೇರಿ *ಹೊಸ ಪೀಳಿಗೆಯ ನ್ಯಾನೋ ಸೊಸೈಟಿ* ಕಟ್ಟೋಣ: ಚಿಕ್ಕದು, ಡಿಜಿಟಲ್, ಸುರಕ್ಷಿತ, ನಂಬಿಕಸ್ಥ. ಅದಕ್ಕೇ ಇದರ ಹೆಸರು *ವಿಶ್ವಾಸ್*.',
+    '*Namaskara, dear members!*',
+    'A warm welcome to *Vishwas*, our Society’s own new app.',
+    'We are few, but our dream is not small. I built this for you with restless effort, giving it my time and all my thought. Please do not let it go to waste: it is worth something only when you use it.',
+    'Let us take this chance to build a *new generation nano society* together: small, digital, secure and reliable. It runs on trust, and that is why its name is *Vishwas*.',
+    '📲 ' + link, steps, safe,
+    '*ಒಟ್ಟಾಗಿ ಬೆಳೆಯೋಣ · Grow progress, grow together*\n' + society
+  ];
+  const short = [
+    '🙏 *ನಮಸ್ಕಾರ! Namaskara!*',
+    'ನಮ್ಮ ಸಂಘದ ಹೊಸ ಆ್ಯಪ್ *ವಿಶ್ವಾಸ್* ನಾನು ಬಳಸುತ್ತಿದ್ದೇನೆ. ಷೇರು, ಸಾಲ, ಪಾವತಿ, ಸಭೆ ಎಲ್ಲವೂ ಫೋನ್‌ನಲ್ಲೇ. ನಮ್ಮವರೇ ಬಹಳ ಶ್ರಮಪಟ್ಟು ನಮಗಾಗಿ ಕಟ್ಟಿದ್ದಾರೆ. ನೀವೂ ಬನ್ನಿ.',
+    'I use *Vishwas*, our Society’s new app. Shares, loans, payments and meetings are all on the phone. It was built for us by one of our own, with great effort. Please join in.',
+    '📲 ' + link, steps, safe, society
+  ];
+  return (office ? letter : short).join('\n\n');
+};
+</script>

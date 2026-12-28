@@ -10,7 +10,8 @@
     const m = String(text || '').trim().replace(/[?#].*$/, '').match(/^https:\/\/script\.google\.com\/(?:a\/macros\/[A-Za-z0-9.-]+|macros)\/s\/([A-Za-z0-9_-]{20,200})\/exec$/);
     return m ? 'https://script.google.com/macros/s/' + m[1] + '/exec' : '';
   };
-  const params = new URLSearchParams(location.search), given = appUrl(params.get('app'));
+  const params = new URLSearchParams(location.search), v = params.get('v') || '',
+    given = appUrl(params.get('app')) || appUrl('https://script.google.com/macros/s/' + v + '/exec');   // ?v=<the app's number>: the short form in the WhatsApp invitation
   // An address already kept stays: a link from somewhere else cannot change by itself which app the icon opens.
   const kept = appUrl(keep(KEY)), APP_URL = kept || given, other = given && given !== APP_URL ? given : '';
   if (!kept && given) keep(KEY, given);

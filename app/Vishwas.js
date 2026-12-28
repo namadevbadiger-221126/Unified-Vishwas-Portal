@@ -11,8 +11,8 @@ const EPF_VISHWAS_PORTAL_ = 'https://script.google.com/macros/s/AKfycbxy7fZAskM0
 
 // What the member sees at the bottom of the page: आवृत्ति (the reading) and the number.
 // Raise it with every change that is sent to Apps Script.
-const EPF_VISHWAS_VERSION_ = '1.8';
-const EPF_VISHWAS_VERSION_AT_ = '27-12-2026';
+const EPF_VISHWAS_VERSION_ = '1.9';
+const EPF_VISHWAS_VERSION_AT_ = '28-12-2026';
 
 function doGet(e) {
   // The private links in emails (payment, consent, fee, member details) have pages of their own. Everything else is the app.
